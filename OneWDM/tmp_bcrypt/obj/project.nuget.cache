@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "z0vU2PPKW8I=",
+  "success": true,
+  "projectFilePath": "D:\\OneWDM\\tmp_bcrypt\\tmp_bcrypt.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ONENET\\.nuget\\packages\\bcrypt.net-next\\4.0.3\\bcrypt.net-next.4.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

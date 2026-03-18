@@ -1,0 +1,258 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\OneWDM\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\views\\logtimevalidation\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\views\\logtimevalidation\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\controllers\\his\\logtimevalidationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\controllers\\his\\logtimevalidationcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{04FFD70C-4C46-4E45-A842-0D12CC6DA89E}|src\\OneWDM.Infrastructure\\OneWDM.Infrastructure.csproj|d:\\onewdm\\src\\onewdm.infrastructure\\onewdm.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{04FFD70C-4C46-4E45-A842-0D12CC6DA89E}|src\\OneWDM.Infrastructure\\OneWDM.Infrastructure.csproj|solutionrelative:src\\onewdm.infrastructure\\onewdm.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\controllers\\basecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\controllers\\basecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\controllers\\hissynccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\controllers\\hissynccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\controllers\\his\\congnhatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\controllers\\his\\congnhatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\controllers\\chamcong\\congnhatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\controllers\\chamcong\\congnhatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\views\\congnhat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\views\\congnhat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|d:\\onewdm\\src\\onewdm.web\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{015BE62C-1760-4F68-986D-FFA259BB7F4F}|src\\OneWDM.Web\\OneWDM.Web.csproj|solutionrelative:src\\onewdm.web\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Views\\LogTimeValidation\\Index.cshtml",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Views\\LogTimeValidation\\Index.cshtml",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Views\\LogTimeValidation\\Index.cshtml",
+              "RelativeToolTip": "src\\OneWDM.Web\\Views\\LogTimeValidation\\Index.cshtml",
+              "ViewState": "AgIAAHoAAAAAAAAAAAAswIMAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-18T06:37:51.495Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\appsettings.json",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\appsettings.json",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\appsettings.json",
+              "RelativeToolTip": "src\\OneWDM.Web\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-03-18T03:10:12.371Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "OneWDM.Infrastructure",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Infrastructure\\OneWDM.Infrastructure.csproj",
+              "RelativeDocumentMoniker": "src\\OneWDM.Infrastructure\\OneWDM.Infrastructure.csproj",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Infrastructure\\OneWDM.Infrastructure.csproj",
+              "RelativeToolTip": "src\\OneWDM.Infrastructure\\OneWDM.Infrastructure.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-03-18T03:10:08.541Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "LogTimeValidationController.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HIS\\LogTimeValidationController.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Controllers\\HIS\\LogTimeValidationController.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HIS\\LogTimeValidationController.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Controllers\\HIS\\LogTimeValidationController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T02:50:39.675Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "AccountController.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\AccountController.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Controllers\\AccountController.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\AccountController.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Controllers\\AccountController.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T02:50:28.43Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "BaseController.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\BaseController.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Controllers\\BaseController.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\BaseController.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Controllers\\BaseController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T02:50:27.611Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "HISSyncController.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HISSyncController.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Controllers\\HISSyncController.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HISSyncController.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Controllers\\HISSyncController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T02:50:25.857Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Controllers\\HomeController.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T02:50:24.275Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "CongNhatController.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HIS\\CongNhatController.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Controllers\\HIS\\CongNhatController.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\HIS\\CongNhatController.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Controllers\\HIS\\CongNhatController.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAnwBQAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T02:28:00.439Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Program.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Program.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Program.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Program.cs",
+              "ViewState": "AgIAAB8AAAAAAAAAAAAnwDgAAAATAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T02:26:20.37Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "site.css",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\wwwroot\\css\\site.css",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "src\\OneWDM.Web\\wwwroot\\css\\site.css",
+              "ViewState": "AgIAACIBAAAAAAAAAAAhwEIBAAAOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-03-16T07:31:47.091Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "CongNhatController.cs",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\ChamCong\\CongNhatController.cs",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Controllers\\ChamCong\\CongNhatController.cs",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Controllers\\ChamCong\\CongNhatController.cs",
+              "RelativeToolTip": "src\\OneWDM.Web\\Controllers\\ChamCong\\CongNhatController.cs",
+              "ViewState": "AgIAAOUBAAAAAAAAAAAuwA0DAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-16T05:24:26.214Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "D:\\OneWDM\\src\\OneWDM.Web\\Views\\CongNhat\\Index.cshtml",
+              "RelativeDocumentMoniker": "src\\OneWDM.Web\\Views\\CongNhat\\Index.cshtml",
+              "ToolTip": "D:\\OneWDM\\src\\OneWDM.Web\\Views\\CongNhat\\Index.cshtml",
+              "RelativeToolTip": "src\\OneWDM.Web\\Views\\CongNhat\\Index.cshtml",
+              "ViewState": "AgIAAOQAAAAAAAAAAAAhwPQAAABEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-16T03:02:43.619Z",
+              "EditorCaption": ""
+            }
+          ]
+        },
+        {
+          "DockedWidth": 1121,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{004be353-6879-467c-9d1e-9ac23cdf6d49}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

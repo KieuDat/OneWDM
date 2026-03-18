@@ -1,0 +1,193 @@
+@using OneWDM.Domain.Entities
+@model IEnumerable<User>
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    var searchTerm = ViewData["SearchTerm"]?.ToString() ?? "";
+    var phongBanByUser = ViewBag.PhongBanByUser as Dictionary<string, List<PhongBan>> ?? new();
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Quản lý người dùng</h2>
+        <p class="page-subtitle">Quản lý tài khoản và quyền truy cập hệ thống</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (Context.HasPermissionCode("user.create"))
+        {
+            <button class="btn btn-outline-primary btn-sm" onclick="OneWDM.showModal('/User/DownloadSample')">
+                <i class="fas fa-download me-1"></i> Mẫu Import
+            </button>
+            <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('importFile').click()">
+                <i class="fas fa-file-import me-1"></i> Import
+            </button>
+            <form id="importForm" action="/User/Import" method="post" enctype="multipart/form-data" style="display:none">
+                @Html.AntiForgeryToken()
+                <input type="file" id="importFile" name="file" accept=".xlsx" onchange="document.getElementById('importForm').submit()" />
+            </form>
+            <a asp-action="Create" class="btn btn-primary btn-sm" id="btn-add-user">
+                <i class="fas fa-plus me-1"></i> Thêm mới
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Search -->
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex align-items-center gap-2">
+            <div class="search-bar flex-grow-1">
+                <i class="fas fa-search"></i>
+                <input type="text" name="searchTerm" value="@searchTerm" placeholder="Tìm theo mã NV, tên, email, SĐT..." />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fas fa-search me-1"></i> Tìm
+            </button>
+            @if (!string.IsNullOrEmpty(searchTerm))
+            {
+                <a asp-action="Index" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-times me-1"></i> Xóa
+                </a>
+            }
+        </form>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-header-title">
+            <i class="fas fa-users me-2 text-primary-custom"></i>Danh sách người dùng
+            <span class="badge badge-primary ms-2">@Model.Count()</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h5>Không có người dùng</h5>
+                <p>@(string.IsNullOrEmpty(searchTerm) ? "Chưa có người dùng nào được tạo." : $"Không tìm thấy kết quả cho \"{searchTerm}\"")</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Mã NV</th>
+                            <th>Họ tên</th>
+                            <th>Tên đăng nhập</th>
+                            <th>Email / SĐT</th>
+                            <th>Phòng ban</th>
+                            <th>Chức vụ</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{int idx = 1;}
+                        @foreach (var user in Model)
+                        {
+                            var pbs = phongBanByUser.ContainsKey(user.Id) ? phongBanByUser[user.Id] : new();
+                            <tr>
+                                <td class="text-muted-xs">@idx</td>
+                                <td><span class="fw-semibold" style="font-size:0.8rem;">@(user.Ma ?? "-")</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar" style="width:28px;height:28px;font-size:0.7rem;flex-shrink:0;">
+                                            @(user.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                        </div>
+                                        <span class="fw-semibold">@user.FullName</span>
+                                    </div>
+                                </td>
+                                <td class="text-muted-xs">@user.Username</td>
+                                <td>
+                                    <div class="text-muted-xs">@(user.Email ?? "-")</div>
+                                    <div class="text-muted-xs">@(user.PhoneNumber ?? "")</div>
+                                </td>
+                                <td>
+                                    @foreach (var pb in pbs?.Take(2) ?? Enumerable.Empty<PhongBan>())
+                                    {
+                                        <span class="badge badge-primary me-1" title="@pb?.Ten">@pb?.Ma</span>
+                                    }
+                                    @if ((pbs?.Count ?? 0) > 2)
+                                    {
+                                        <span class="badge" style="background:#f1f5f9;color:var(--text-secondary);">+@(pbs!.Count - 2)</span>
+                                    }
+                                </td>
+                                <td class="text-muted-xs">@(user.ChucVu?.Ten ?? "-")</td>
+                                <td>
+                                    @foreach (var ur in user.UserRoles.Take(2))
+                                    {
+                                        <span class="badge badge-primary me-1">@ur.Role?.Name</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(user.IsActive ? "badge-active" : "badge-inactive")">
+                                        @(user.IsActive ? "Hoạt động" : "Tắt")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        @if (Context.HasPermissionCode("user.edit"))
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-icon btn-sm btn-outline-primary" title="Sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        }
+                                        @if (Context.HasPermissionCode("user.delete"))
+                                        {
+                                            <button class="btn btn-icon btn-sm btn-danger" title="Xóa"
+                                                    onclick="confirmDelete('@user.Id', '@user.FullName')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                            idx++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-trash me-2"></i>Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc muốn xóa người dùng <strong id="deleteUserName"></strong>?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash me-1"></i> Xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function confirmDelete(id, name) {
+    document.getElementById('deleteUserName').textContent = name;
+    document.getElementById('deleteForm').action = '/User/Delete/' + id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+}

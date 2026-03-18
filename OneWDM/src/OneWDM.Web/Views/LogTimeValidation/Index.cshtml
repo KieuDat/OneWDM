@@ -1,0 +1,392 @@
+@using OneWDM.Domain.Entities
+@model List<OneWDM.Domain.Entities.Log_TimeValidatetion>
+@{
+    ViewData["Title"] = "Log canh bao vi pham";
+    var phongBans   = ViewBag.PhongBans     as List<OneWDM.Domain.Entities.PhongBan> ?? new();
+    var selPhongBan = ViewBag.SelectedPhongBan  as string ?? "";
+    var selUser     = ViewBag.SelectedUser      as string ?? "";
+    var selResult   = ViewBag.SelectedResult    as byte?;
+    var fromVal     = ViewBag.From              as string ?? "";
+    var toVal       = ViewBag.To                as string ?? "";
+    var funcWP      = ViewBag.FunctionWPID      as string ?? "";
+    int page        = ViewBag.Page        ?? 1;
+    int pageSize    = ViewBag.PageSize    ?? 20;
+    int total       = ViewBag.Total       ?? 0;
+    int totalPages  = ViewBag.TotalPages  ?? 0;
+    int totalAll    = ViewBag.TotalAll    ?? 0;
+    int vipham      = ViewBag.ViphamCount ?? 0;
+    int khongVipham = ViewBag.KhongVipham ?? 0;
+}
+
+@section Styles {
+<style>
+    .badge-vipham     { background:#FEE2E2; color:#DC2626; border:1px solid #FECACA; border-radius:20px; padding:3px 12px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+    .badge-ok         { background:#D1FAE5; color:#059669; border:1px solid #A7F3D0; border-radius:20px; padding:3px 12px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+    .row-vipham       { background:#FFF5F5 !important; }
+    .summary-card     { border-radius:12px; padding:16px 20px; display:flex; align-items:center; gap:14px; }
+    .summary-card .sc-icon  { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+    .summary-card .sc-label { font-size:.75rem; color:#6B7280; margin-bottom:2px; }
+    .summary-card .sc-value { font-size:1.4rem; font-weight:700; line-height:1; }
+    .user-info .name  { font-weight:600; font-size:.875rem; }
+    .user-info .sub   { font-size:.75rem; color:#6B7280; }
+    .filter-card      { background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .filter-toggle-btn{ font-size:.82rem; color:#6B7280; border:none; background:none; cursor:pointer; }
+    .filter-toggle-btn:hover { color:var(--primary); }
+    .table th         { font-size:.78rem; font-weight:600; white-space:nowrap; }
+    .table td         { font-size:.83rem; vertical-align:middle; }
+</style>
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h2 class="page-title">
+            <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Log Vi Phạm
+        </h2>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="summary-card border" style="background:#F0F9FF;">
+            <div class="sc-icon" style="background:#DBEAFE;">
+                <i class="fas fa-list-ul text-primary"></i>
+            </div>
+            <div>
+                <div class="sc-label">Tổng số lần đănh nhập</div>
+                <div class="sc-value text-primary">@totalAll</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="summary-card border" style="background:#FFF5F5;">
+            <div class="sc-icon" style="background:#FEE2E2;">
+                <i class="fas fa-ban" style="color:#DC2626;"></i>
+            </div>
+            <div>
+                <div class="sc-label">Vi phạm</div>
+                <div class="sc-value" style="color:#DC2626;">@vipham</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="summary-card border" style="background:#F0FDF4;">
+            <div class="sc-icon" style="background:#D1FAE5;">
+                <i class="fas fa-check-circle" style="color:#059669;"></i>
+            </div>
+            <div>
+                <div class="sc-label">Không vi phạm</div>
+                <div class="sc-value" style="color:#059669;">@khongVipham</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-card">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-semibold" style="font-size:.875rem;">
+            <i class="fas fa-filter me-1 text-primary"></i>Bộ lọc
+        </span>
+        <button class="filter-toggle-btn" id="filterToggleBtn" type="button">
+            Thu gọn <i class="fas fa-chevron-up" id="filterArrow"></i>
+        </button>
+    </div>
+    <div id="filterBody">
+        <form id="filterForm" method="get" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label mb-1" style="font-size:.78rem;">Từ ngày</label>
+                <input type="date" name="from" class="form-control form-control-sm" value="@fromVal" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1" style="font-size:.78rem;">Đến ngày</label>
+                <input type="date" name="to" class="form-control form-control-sm" value="@toVal" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1" style="font-size:.78rem;">Khoa phòng</label>
+                <select name="phongBanId" class="form-select form-select-sm">
+                    <option value="">Tất cả</option>
+                    @foreach (var pb in phongBans)
+                    {
+                        var pbSel = selPhongBan == pb.Id;
+                        <option value="@pb.Id" selected="@pbSel">
+                            @(pb.Ma != null ? pb.Ma + " - " : "")@pb.Ten
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1" style="font-size:.78rem;">Nhân viên</label>
+                <select name="userId" class="form-select form-select-sm">
+                    <option value="">Tất cả</option>
+                    @foreach (var u in (ViewBag.Users as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>()))
+                    {
+                        var uSel = selUser == (string)u.Id;
+                        <option value="@u.Id" selected="@uSel">
+                            @(u.Ma != null ? u.Ma + " - " : "")@u.FullName
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1" style="font-size:.78rem;">Trạng thái</label>
+                <select name="result" class="form-select form-select-sm">
+                    <option value="">Tất cả</option>
+                    @{ var r1sel = selResult.HasValue && selResult.Value == 1; }
+                    @{ var r0sel = selResult.HasValue && selResult.Value == 0; }
+                    <option value="1" selected="@r1sel">Vi phạm</option>
+                    <option value="0" selected="@r0sel">Không vi phạm</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-fill">
+                    <i class="fas fa-search me-1"></i>Lọc
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table Card -->
+<div class="card">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="empty-state py-5">
+                <i class="fas fa-shield-alt" style="font-size:2.5rem;color:var(--primary);opacity:.4;"></i>
+                <h5 class="mt-3">Không có dữ liệu</h5>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr style="background:#1a2332;">
+                            <th class=" ps-3" style="width:220px;">Nhân viên</th>
+                            <th class="">Chức năng</th>
+                            <th class="text-center" style="width:110px;">Thời gian</th>
+                            <th class="" style="width:160px;">Ca làm việc</th>
+                            <th class=" text-center" style="width:130px;">Kết quả</th>
+                            <th class="">Lý do</th>
+                            <th class=" text-center" style="width:50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var isVipham = item.Result == 1;
+                            var rowCls   = isVipham ? "row-vipham" : "";
+                            var pbTen    = item.PhongBan?.Ten ?? "";
+                            var pbMa     = item.PhongBan?.Ma  ?? "";
+                            var uMa      = item.User?.Ma      ?? "";
+                            var uName    = item.User?.FullName ?? item.UserId;
+                            var pbLabel  = string.IsNullOrEmpty(pbMa) ? pbTen : $"{pbMa} - {pbTen}";
+                            var sub      = string.IsNullOrEmpty(uMa)
+                                           ? pbLabel
+                                           : (string.IsNullOrEmpty(pbLabel) ? uMa : $"{uMa} · {pbLabel}");
+                            <tr class="@rowCls">
+                                <td class="ps-3">
+                                    <div class="user-info">
+                                        <div class="name">@uName</div>
+                                        <div class="sub">@sub</div>
+                                    </div>
+                                </td>
+                                <td><span style="font-size:.83rem;">@item.FunctionWPID</span></td>
+                                <td class="text-center">
+                                    <div style="font-weight:600;">@item.CreateDate.ToString("HH:mm")</div>
+                                    <div class="text-muted" style="font-size:.73rem;">@item.CreateDate.ToString("dd/MM/yyyy")</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" style="font-size:.78rem;">
+                                        <i class="fas fa-clock me-1 text-muted"></i>@item.TimeWork
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (isVipham)
+                                    {
+                                        <span class="badge-vipham"><i class="fas fa-times-circle me-1"></i>Vi phạm</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-ok"><i class="fas fa-check-circle me-1"></i>Không vi phạm</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.Reason))
+                                    {
+                                        <span class="text-danger" style="font-size:.8rem;">@item.Reason</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size:.78rem;">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-light" onclick="showDetail('@item.Id')" title="Chi tiet">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top" style="background:#F9FAFB;">
+                <small class="text-muted">
+                    Hiển thị @((page-1)*pageSize+1)-@Math.Min(page*pageSize,total) / @total bản ghi
+                </small>
+                @if (totalPages > 1)
+                {
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(page <= 1 ? "disabled" : "")">
+                                <a class="page-link" href="@BuildPageUrl(page-1)">
+                                    <i class="fas fa-chevron-left" style="font-size:.65rem;"></i>
+                                </a>
+                            </li>
+                            @{
+                                int pStart = Math.Max(1, page-2);
+                                int pEnd   = Math.Min(totalPages, pStart+4);
+                            }
+                            @for (int p = pStart; p <= pEnd; p++)
+                            {
+                                <li class="page-item @(p == page ? "active" : "")">
+                                    <a class="page-link" href="@BuildPageUrl(p)">@p</a>
+                                </li>
+                            }
+                            <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                                <a class="page-link" href="@BuildPageUrl(page+1)">
+                                    <i class="fas fa-chevron-right" style="font-size:.65rem;"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+                <div class="d-flex align-items-center gap-2">
+                    <small class="text-muted">Số bản ghi mỗi trang:</small>
+                    <select class="form-select form-select-sm" style="width:70px;" onchange="changePageSize(this.value)">
+                        @foreach (var ps in new[]{10,20,50,100})
+                        {
+                            var psSel = (pageSize == ps);
+                            <option value="@ps" selected="@psSel">@ps</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold">
+                    <i class="fas fa-info-circle me-2 text-primary"></i>Chi tiết bản ghi
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailBody">
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary spinner-border-sm"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string BuildPageUrl(int p)
+    {
+        var q = new System.Text.StringBuilder("/LogTimeValidation?page=").Append(p)
+            .Append("&pageSize=").Append(ViewBag.PageSize ?? 20);
+        if (!string.IsNullOrEmpty(ViewBag.SelectedPhongBan as string))
+            q.Append("&phongBanId=").Append(Uri.EscapeDataString(ViewBag.SelectedPhongBan));
+        if (!string.IsNullOrEmpty(ViewBag.SelectedUser as string))
+            q.Append("&userId=").Append(Uri.EscapeDataString(ViewBag.SelectedUser));
+        if (ViewBag.SelectedResult != null)
+            q.Append("&result=").Append(ViewBag.SelectedResult);
+        if (!string.IsNullOrEmpty(ViewBag.From as string))
+            q.Append("&from=").Append(Uri.EscapeDataString(ViewBag.From));
+        if (!string.IsNullOrEmpty(ViewBag.To as string))
+            q.Append("&to=").Append(Uri.EscapeDataString(ViewBag.To));
+        if (!string.IsNullOrEmpty(ViewBag.FunctionWPID as string))
+            q.Append("&functionwpid=").Append(Uri.EscapeDataString(ViewBag.FunctionWPID));
+        return q.ToString();
+    }
+}
+
+@section Scripts {
+<script>
+// Filter toggle
+let filterOpen = true;
+document.getElementById('filterToggleBtn').addEventListener('click', () => {
+    filterOpen = !filterOpen;
+    const body  = document.getElementById('filterBody');
+    const arrow = document.getElementById('filterArrow');
+    body.style.display = filterOpen ? '' : 'none';
+    arrow.className    = 'fas fa-chevron-' + (filterOpen ? 'up' : 'down');
+    document.getElementById('filterToggleBtn').innerHTML =
+        (filterOpen ? 'Thu gon' : 'Mo rong') +
+        ' <i class="fas fa-chevron-' + (filterOpen ? 'up' : 'down') + '" id="filterArrow"></i>';
+});
+
+function changePageSize(val) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('pageSize', val);
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+}
+
+async function showDetail(id) {
+    const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+    document.getElementById('detailBody').innerHTML =
+        '<div class="text-center py-3"><div class="spinner-border text-primary spinner-border-sm"></div></div>';
+    modal.show();
+    try {
+        const resp = await fetch('/api/HIS/LogTimeValidation/GetById?id=' + id);
+        const json = await resp.json();
+        if (!json.success) throw '';
+        const d = json.data;
+        const isVP = d.result === 1;
+        document.getElementById('detailBody').innerHTML =
+            '<div class="row g-3">' +
+            '<div class="col-6"><div class="text-muted small">Nhân viên</div>' +
+              '<div class="fw-semibold small" style="word-break:break-all">' + d.userId + '</div></div>' +
+            '<div class="col-6"><div class="text-muted small">Chức năng</div>' +
+              '<div class="fw-semibold">' + d.functionWPID + '</div></div>' +
+            '<div class="col-6"><div class="text-muted small">Thời gian</div>' +
+              '<div class="fw-semibold">' + fmtDt(d.createDate) + '</div></div>' +
+            '<div class="col-6"><div class="text-muted small">Ca Làm việc</div>' +
+              '<div class="fw-semibold">' + d.timeWork + '</div></div>' +
+            '<div class="col-6"><div class="text-muted small">Kết quả</div>' +
+              '<span class="' + (isVP ? 'badge-vipham' : 'badge-ok') + '">' +
+                (isVP ? '<i class="fas fa-times-circle me-1"></i>Vi phạm' : '<i class="fas fa-check-circle me-1"></i>Không vi phạm') +
+              '</span></div>' +
+            '<div class="col-6"><div class="text-muted small">Phòng ban</div>' +
+              '<div class="small">' + (d.phongBanId || '-') + '</div></div>' +
+            '<div class="col-12"><div class="text-muted small">Lý do</div>' +
+              '<div style="color:' + (isVP ? '#DC2626' : 'inherit') + '">' + (d.reason || '-') + '</div></div>' +
+            '<div class="col-12 text-end"><small class="text-muted">Ghi nhận: ' + fmtDt(d.taoVao) + '</small></div>' +
+            '</div>';
+    } catch {
+        document.getElementById('detailBody').innerHTML =
+            '<div class="alert alert-danger">Không thể tải dữ liệu</div>';
+    }
+}
+
+function fmtDt(raw) {
+    if (!raw) return '-';
+    return new Date(raw).toLocaleString('vi-VN',
+        {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+</script>
+}

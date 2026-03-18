@@ -1,0 +1,11 @@
+d:\OneWDM\src\OneWDM.Domain\bin\Debug\net9.0\OneWDM.Domain.deps.json
+d:\OneWDM\src\OneWDM.Domain\bin\Debug\net9.0\OneWDM.Domain.dll
+d:\OneWDM\src\OneWDM.Domain\bin\Debug\net9.0\OneWDM.Domain.pdb
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\OneWDM.Domain.GeneratedMSBuildEditorConfig.editorconfig
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\OneWDM.Domain.AssemblyInfoInputs.cache
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\OneWDM.Domain.AssemblyInfo.cs
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\OneWDM.Domain.csproj.CoreCompileInputs.cache
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\OneWDM.Domain.dll
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\refint\OneWDM.Domain.dll
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\OneWDM.Domain.pdb
+d:\OneWDM\src\OneWDM.Domain\obj\Debug\net9.0\ref\OneWDM.Domain.dll

@@ -1,0 +1,66 @@
+@using OneWDM.Domain.Entities
+@model ChucVu
+
+<form id="chucVuForm" method="post"
+      action="@(string.IsNullOrEmpty(Model.Id) ? "/ChucVu/Create" : "/ChucVu/Edit/" + Model.Id)">
+    @Html.AntiForgeryToken()
+    @if (!string.IsNullOrEmpty(Model.Id))
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Mã chức vụ <span class="text-danger">*</span></label>
+            <input type="text" name="Ma" value="@Model.Ma" class="form-control"
+                   placeholder="VD: GD, TP, NV..." required maxlength="20" />
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">Tên chức vụ <span class="text-danger">*</span></label>
+            <input type="text" name="Ten" value="@Model.Ten" class="form-control"
+                   placeholder="VD: Giám đốc, Trưởng phòng..." required maxlength="100" />
+        </div>
+        <div class="col-12">
+            <label class="form-label">Ghi chú</label>
+            <textarea name="GhiChu" class="form-control" rows="2"
+                      placeholder="Mô tả thêm về chức vụ...">@Model.GhiChu</textarea>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input type="checkbox" name="IsActive" value="true" class="form-check-input"
+                       id="chucVuActive" @(Model.IsActive || string.IsNullOrEmpty(Model.Id) ? "checked" : "") />
+                <input type="hidden" name="IsActive" value="false" />
+                <label class="form-check-label" for="chucVuActive">Hoạt động</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="submitChucVuForm()">
+            <i class="fas fa-save me-1"></i> Lưu
+        </button>
+    </div>
+</form>
+
+<script>
+function submitChucVuForm() {
+    const form = document.getElementById('chucVuForm');
+    const data = new FormData(form);
+    const token = data.get('__RequestVerificationToken');
+
+    fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(r => r.json()).then(res => {
+        if (res.success) {
+            OneWDM.success(res.message);
+            bootstrap.Modal.getInstance(document.getElementById('formModal'))?.hide();
+            setTimeout(() => location.reload(), 700);
+        } else {
+            OneWDM.error(res.message || 'Có lỗi xảy ra');
+        }
+    }).catch(() => OneWDM.error('Lỗi kết nối'));
+}
+</script>

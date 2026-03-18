@@ -1,0 +1,781 @@
+﻿@model CongNhatListViewModel
+@{
+    ViewData["Title"] = "Chấm công";
+
+    string GetContrastColor(string? hexColor)
+    {
+        if (string.IsNullOrEmpty(hexColor)) return "#333";
+        try
+        {
+            var r = Convert.ToInt32(hexColor.Substring(1, 2), 16);
+            var g = Convert.ToInt32(hexColor.Substring(3, 2), 16);
+            var b = Convert.ToInt32(hexColor.Substring(5, 2), 16);
+            var brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            return brightness > 128 ? "#333" : "#fff";
+        }
+        catch { return "#333"; }
+    }
+
+    ViewData["PageTitle"] = "Chấm công";
+    var today = DateOnly.FromDateTime(DateTime.Now);
+}
+
+@{
+    var searchTerm = ViewData["SearchTerm"] as string ?? Context.Request.Query["searchTerm"].ToString();
+    ViewData["ControllerName"] = "CongNhat";
+    ViewData["CreateButtonText"] = "";
+    ViewData["ShowSearch"] = false;
+}
+
+@section Styles {
+<style>
+    /* ── Select2 ── */
+    .select2-container { width: 100% !important; }
+    .select2-dropdown { font-size: .875rem; }
+    .select2-results__option { padding: .375rem .5rem; }
+    .select2-container .select2-selection--single {
+        height: 31px; border: 1px solid #ced4da; border-radius: .2rem;
+    }
+    .select2-container .select2-selection--single .select2-selection__rendered {
+        line-height: 31px; padding-left: .5rem; font-size: .875rem;
+    }
+    .select2-container .select2-selection--single .select2-selection__arrow { height: 31px; right: .5rem; }
+    .input-group-sm { flex-wrap: nowrap !important; }
+    .input-group-sm select { flex: 1 1 auto; min-width: 0; }
+    .input-group-sm .select2-container { flex: 1 1 auto !important; min-width: 0 !important; max-width: 100% !important; }
+    .input-group-sm .select2-container--default .select2-selection--single { width: 100%; }
+    .input-group-sm .select2-container .select2-selection--single {
+        height: 31px; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0;
+    }
+    .input-group-sm .select2-container .select2-selection--single .select2-selection__rendered { line-height: 31px; padding-left: .5rem; font-size: .875rem; }
+    .input-group-sm .select2-container .select2-selection--single .select2-selection__arrow { height: 31px; right: .5rem; }
+    .input-group-sm > .btn { height: 31px; flex-shrink: 0; }
+    .input-group-sm > .btn i { line-height: 1; }
+
+    /* ── Frozen table: sticky header + sticky columns ── */
+    #attendanceWrap {
+        max-height: calc(100vh - 280px);
+        overflow: auto;
+        position: relative;
+    }
+
+    /* ── Sticky header row: LUÔn nổi trên tbody khi scroll dọc ── */
+    #attendanceTable thead tr {
+        position: relative;         /* tạo stacking context */
+        z-index: 10;               /* header row cao hơn TẤT CẢ tbody */
+    }
+    #attendanceTable thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;               /* tất cả th đều z-index cao */
+        background: #f8f9fa;
+        white-space: nowrap;
+        border-bottom: 2px solid #dee2e6;  /* đường kẻ rõ phân tách header */
+        box-shadow: 0 2px 4px rgba(0,0,0,.08); /* shadow nhẹ khi scroll */
+    }
+
+    /* ── Sticky columns 1-4 trong tbody ── */
+    #attendanceTable tbody td:nth-child(1) { position: sticky; left: 0;    z-index: 2; background: #fff; min-width: 40px;  box-shadow: 1px 0 0 #dee2e6; }
+    #attendanceTable tbody td:nth-child(2) { position: sticky; left: 40px;  z-index: 2; background: #fff; min-width: 90px;  box-shadow: 1px 0 0 #dee2e6; }
+    #attendanceTable tbody td:nth-child(3) { position: sticky; left: 130px; z-index: 2; background: #fff; min-width: 150px; box-shadow: 1px 0 0 #dee2e6; }
+    #attendanceTable tbody td:nth-child(4) { position: sticky; left: 280px; z-index: 2; background: #fff; min-width: 110px; box-shadow: 2px 0 5px rgba(0,0,0,.1); }
+
+    /* ── Sticky header corners (cột 1-4 trong thead): cao nhất vì giao của sticky top + sticky left ── */
+    #attendanceTable thead th:nth-child(1) { position: sticky; left: 0;    z-index: 20; background: #f8f9fa; min-width: 40px;  }
+    #attendanceTable thead th:nth-child(2) { position: sticky; left: 40px;  z-index: 20; background: #f8f9fa; min-width: 90px;  }
+    #attendanceTable thead th:nth-child(3) { position: sticky; left: 130px; z-index: 20; background: #f8f9fa; min-width: 150px; }
+    #attendanceTable thead th:nth-child(4) { position: sticky; left: 280px; z-index: 20; background: #f8f9fa; min-width: 110px; }
+
+    /* ── Group row (phòng ban): sticky trái, z-index thấp hơn header ── */
+    #attendanceTable tbody tr.group-row td {
+        position: sticky;
+        left: 0;
+        background: #e9ecef;
+        z-index: 3;   /* thấp hơn header (10) để header luôn đè lên */
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 1px 0 #dee2e6, 0 -1px 0 #dee2e6;
+    }
+
+    /* ── Zebra stripe cho 4 cột sticky ── */
+    #attendanceTable tbody tr:nth-child(even):not(.group-row) td:nth-child(1),
+    #attendanceTable tbody tr:nth-child(even):not(.group-row) td:nth-child(2),
+    #attendanceTable tbody tr:nth-child(even):not(.group-row) td:nth-child(3),
+    #attendanceTable tbody tr:nth-child(even):not(.group-row) td:nth-child(4) { background: #f9f9f9; }
+
+    /* ── Attendance badge ── */
+    .attendance-badge {
+        cursor: pointer;
+        padding: 3px 8px;
+        line-height: 1.3;
+        font-size: 0.82rem;
+        border-radius: 4px;
+        font-weight: 600;
+        display: inline-block;
+        margin: 1px;
+    }
+    td.attendance-cell { min-width: 52px; }
+</style>
+}
+
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold">Bảng công</h6>
+        @if (Context.HasPermissionCode("congnhat.create"))
+        {
+            <button type="button" class="btn btn-primary btn-sm" onclick="openQuickCheckIn()" title="Chấm công nhanh cho nhiều nhân viên">
+                <i class="fas fa-clock me-1"></i> Chấm công nhanh
+            </button>
+        }
+    </div>
+    <div class="card-body">
+        <form method="get" id="filterForm">
+            <input type="hidden" name="page" value="@Model.PageNumber" id="pageInput" />
+            <input type="hidden" name="pageSize" value="@Model.PageSize" id="pageSizeInput" />
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-medium">Tên công kỳ</label>
+                    <div class="input-group input-group-sm">
+                        <select name="congKyId" class="form-select form-select-sm" id="congKySelect">
+                            @if (Model.CongKys != null)
+                            {
+                                @foreach (var congKy in Model.CongKys)
+                                {
+                                    var phongBanNames = congKy.PhongKys?.Select(pk => pk.PhongBan?.Ten).Where(t => !string.IsNullOrEmpty(t)).ToList();
+                                    var phongBanDisplay = phongBanNames != null && phongBanNames.Any() ? string.Join(", ", phongBanNames) : "";
+                                    var displayText = string.IsNullOrEmpty(congKy.Ten)
+                                        ? $"{phongBanDisplay} - {congKy.TuNgay:dd/MM/yyyy} đến {congKy.DenNgay:dd/MM/yyyy}"
+                                        : congKy.Ten;
+                                    @if (Model.SelectedCongKyId == congKy.Id) { <option value="@congKy.Id" selected>@displayText</option> }
+                                    else { <option value="@congKy.Id">@displayText</option> }
+                                }
+                            }
+                        </select>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="openCreateCongKyModal()" title="Tạo kỳ chấm công mới">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-medium">Khoa phòng</label>
+                    <select name="phongBanId" class="form-select form-select-sm" id="phongBanSelect">
+                        <option value="">Tất cả</option>
+                        @foreach (var pb in Model.PhongBans)
+                        {
+                            @if (Model.PhongBanId == pb.Id) { <option value="@pb.Id" selected>@pb.Ma - @pb.Ten</option> }
+                            else { <option value="@pb.Id">@pb.Ma - @pb.Ten</option> }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-medium">Tìm kiếm</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" name="searchTerm" id="searchInput"
+                               placeholder="Mã NV, họ tên, email, số điện thoại..." value="@searchTerm" autocomplete="off">
+                        @if (!string.IsNullOrEmpty(searchTerm))
+                        {
+                            <button type="button" class="btn btn-outline-secondary" id="clearSearchBtn" title="Xóa tìm kiếm">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-filter me-1"></i> Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div id="attendanceWrap">
+            <table class="table table-bordered table-sm mb-0" id="attendanceTable">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 40px;">
+                            <input type="checkbox" id="selectAll" />
+                        </th>
+                        <th style="width: 80px;">Mã NV</th>
+                        <th style="min-width: 150px;">Họ tên</th>
+                        <th style="min-width: 100px;">Chức danh</th>
+                        @if (Model.DateRange != null && Model.DateRange.Any())
+                        {
+                            @foreach (var date in Model.DateRange)
+                            {
+                                var isToday = date == today;
+                                <th class="text-center" style="min-width: 50px; @(isToday ? "background-color: #9bc6e8;" : "")">
+                                    @date.Day
+                                </th>
+                            }
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Employees != null && Model.Employees.Any())
+                    {
+                        string? currentGroup = null;
+                        var colSpan = (Model.DateRange != null ? Model.DateRange.Count : 0) + 4;
+                        foreach (var emp in Model.Employees)
+                        {
+                            if (currentGroup != emp.PhongBanName)
+                            {
+                                currentGroup = emp.PhongBanName;
+                                <tr class="table-secondary group-row">
+                                    <td colspan="@colSpan" class="fw-bold">@(!string.IsNullOrEmpty(currentGroup) ? currentGroup : "Khác")</td>
+                                </tr>
+                            }
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="employee-checkbox" value="@($"{emp.UserId}::{emp.PhongBanId}")" />
+                                </td>
+                                <td>@emp.EmployeeCode</td>
+                                <td>@emp.FullName</td>
+                                <td>@emp.ChucDanh</td>
+                                @if (Model.DateRange != null)
+                                {
+                                    foreach (var date in Model.DateRange)
+                                    {
+                                        var isToday2 = date == today;
+                                        var dateIso2 = date.ToString("yyyy-MM-dd");
+                                        var dateDis2 = date.ToString("dd/MM/yyyy");
+                                        var bgStyle2 = isToday2 ? "background-color:#9bc6e8;" : "";
+                                        var hoverBg2 = isToday2 ? "#9bc6e8" : "#f8f9fa";
+                                        var outBg2   = isToday2 ? "#9bc6e8" : "";
+                                        var cnIds2   = emp.Days.ContainsKey(date) ? string.Join(",", emp.Days[date].Select(d => d.Id)) : "";
+                                        <td class="text-center p-1 attendance-cell"
+                                            style="cursor:pointer;min-height:40px;vertical-align:middle;position:relative;@bgStyle2"
+                                            data-user-id="@emp.UserId"
+                                            data-phong-ban-id="@emp.PhongBanId"
+                                            data-date="@dateIso2"
+                                            data-date-display="@dateDis2"
+                                            data-user-name="@emp.FullName"
+                                            data-congnhat-ids="@cnIds2"
+                                            data-hover-bg="@hoverBg2"
+                                            data-out-bg="@outBg2"
+                                            onclick="handleCellClick(this)">
+                                            @if (emp.Days.ContainsKey(date))
+                                            {
+                                                foreach (var day in emp.Days[date])
+                                                {
+                                                    var bClass = string.IsNullOrEmpty(day.MauHienThi) ? "bg-secondary" : "";
+                                                    var bStyle = string.IsNullOrEmpty(day.MauHienThi) ? "" : $"background-color:{day.MauHienThi};border-color:{day.MauHienThi};";
+                                                    var bColor = string.IsNullOrEmpty(day.MauHienThi) ? "#fff" : GetContrastColor(day.MauHienThi);
+                                                    <span class="badge @bClass mb-1 d-inline-block"
+                                                          style="@bStyle color:@bColor;cursor:pointer;padding:4px 8px;line-height:1.2;"
+                                                          data-congnhat-id="@day.Id"
+                                                          data-phong-ban-id="@emp.PhongBanId"
+                                                          data-date="@dateDis2"
+                                                          data-name="@emp.FullName"
+                                                          onclick="event.stopPropagation();openUpdateModal(this.dataset.congnhatId,this.dataset.date,this.dataset.name,this.dataset.phongBanId)">@day.CaLamViecMa@if (day.HasCongDotXuat){<small>(DX)</small>}</span>
+                                                }
+                                            }
+                                        </td>
+                                    }
+                                }
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="@(Model.DateRange != null ? Model.DateRange.Count + 4 : 4)" class="text-center text-muted py-4">
+                                <i class="fas fa-users fa-2x mb-2 d-block"></i>
+                                Chua co nhan vien nao.
+                            </td>
+                        </tr>
+                    }
+</tbody>
+            </table>
+        </div>
+        @if (Model.TotalItems > 0)
+        {
+            var currentPage = Model.PageNumber < 1 ? 1 : Model.PageNumber;
+            var totalPages = Model.TotalPages > 0 ? Model.TotalPages : 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            var firstItem = (currentPage - 1) * Model.PageSize + 1;
+            var lastItem = Math.Min(Model.TotalItems, currentPage * Model.PageSize);
+            if (firstItem > lastItem) firstItem = lastItem;
+            var pageSizes = new[] { 10, 20, 50, 100 };
+            var pagesToShow = 5;
+            var startPage = Math.Max(1, currentPage - pagesToShow / 2);
+            var endPage = Math.Min(totalPages, startPage + pagesToShow - 1);
+            if (endPage - startPage + 1 < pagesToShow) startPage = Math.Max(1, endPage - pagesToShow + 1);
+            Func<int, string> buildPageUrl = targetPage => Url.Action("Index", "CongNhat", new {
+                congKyId = Model.SelectedCongKyId, phongBanId = Model.PhongBanId,
+                nguoiDuyetId = Model.NguoiDuyetId, nguoiXemXetId = Model.NguoiXemXetId,
+                searchTerm = searchTerm, page = targetPage, pageSize = Model.PageSize
+            }) ?? "#";
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-top">
+                <div class="text-muted small">
+                    Hiển thị @firstItem-@lastItem trong tổng số @Model.TotalItems nhân viên
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="text-muted small">Mỗi trang</span>
+                        <select id="pageSizeSelect" class="form-select form-select-sm" style="width: auto;">
+                            @foreach (var size in pageSizes)
+                            {
+                                @if (size == Model.PageSize) { <option value="@size" selected>@size</option> }
+                                else { <option value="@size">@size</option> }
+                            }
+                        </select>
+                    </div>
+                    @if (totalPages > 1)
+                    {
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                                    <a class="page-link" href="@(currentPage <= 1 ? "#" : buildPageUrl(1))">Đầu</a>
+                                </li>
+                                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                                    <a class="page-link" href="@(currentPage <= 1 ? "#" : buildPageUrl(currentPage - 1))">Trước</a>
+                                </li>
+                                @for (var i = startPage; i <= endPage; i++)
+                                {
+                                    <li class="page-item @(i == currentPage ? "active" : "")">
+                                        <a class="page-link" href="@(i == currentPage ? "#" : buildPageUrl(i))">@i</a>
+                                    </li>
+                                }
+                                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                                    <a class="page-link" href="@(currentPage >= totalPages ? "#" : buildPageUrl(currentPage + 1))">Sau</a>
+                                </li>
+                                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                                    <a class="page-link" href="@(currentPage >= totalPages ? "#" : buildPageUrl(totalPages))">Cuối</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="modal fade" id="quickCheckInModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chấm công nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quickCheckInForm">
+                    <div class="mb-3">
+                        <label class="form-label">Mã ca</label>
+                        <select class="form-select" id="quickCaLamViecId" required>
+                            <option value="">-- Chọn ca làm việc --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thời gian từ</label>
+                        <input type="date" class="form-control" id="quickTuNgay" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thời gian đến</label>
+                        <input type="date" class="form-control" id="quickDenNgay" required />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitQuickCheckIn()">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="updateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="updateModalTitle">Cập nhật công</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="updateModalBody">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="congKyModalContainer"></div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const pageInput = document.getElementById('pageInput');
+        const pageSizeInput = document.getElementById('pageSizeInput');
+        const pageSizeSelect = document.getElementById('pageSizeSelect');
+
+        if (filterForm) {
+            filterForm.addEventListener('submit', function() {
+                if (pageInput) pageInput.value = '1';
+            });
+        }
+
+        if (pageSizeSelect && filterForm && pageSizeInput) {
+            pageSizeSelect.addEventListener('change', function() {
+                pageSizeInput.value = this.value;
+                if (pageInput) pageInput.value = '1';
+                filterForm.submit();
+            });
+        }
+
+        const initSelect2 = () => {
+            if (!(window.jQuery && $.fn.select2)) return;
+            const commonConfig = { width: '100%', allowClear: false, language: 'vi' };
+            const $congKySelect = $('#congKySelect');
+            if ($congKySelect.length) {
+                if ($congKySelect.hasClass('select2-hidden-accessible')) $congKySelect.select2('destroy');
+                const parent = $congKySelect.closest('.input-group');
+                $congKySelect.select2(Object.assign({}, commonConfig, {
+                    width: '100%',
+                    dropdownParent: parent.length ? parent : $(document.body),
+                    placeholder: 'Chọn công kỳ'
+                }));
+                setTimeout(() => {
+                    const $container = $congKySelect.next('.select2-container');
+                    if ($container.length && parent.length) {
+                        $container.css({ 'flex': '1 1 auto', 'min-width': '0', 'max-width': '100%' });
+                    }
+                }, 10);
+            }
+            const $phongBanSelect = $('#phongBanSelect');
+            if ($phongBanSelect.length) {
+                if ($phongBanSelect.hasClass('select2-hidden-accessible')) $phongBanSelect.select2('destroy');
+                $phongBanSelect.select2(Object.assign({}, commonConfig, { placeholder: 'Chọn khoa phòng' }));
+            }
+        };
+
+        initSelect2();
+
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        if (clearSearchBtn) {
+            clearSearchBtn.addEventListener('click', function() {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('filterForm').submit();
+            });
+        }
+
+        const congKySelect = document.getElementById('congKySelect');
+        const phongBanSelect = document.getElementById('phongBanSelect');
+
+        if (congKySelect && phongBanSelect) {
+            congKySelect.addEventListener('change', function() {
+                const selectedCongKyId = this.value;
+                if (selectedCongKyId) {
+                    fetch(`@Url.Action("GetPhongBansByCongKy", "CongNhat")?congKyId=${encodeURIComponent(selectedCongKyId)}`)
+                        .then(async response => {
+                            if (!response.ok) {
+                                if (response.status === 403 || response.status === 401) throw new Error('Bạn không có quyền thực hiện thao tác này');
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            }
+                            const ct = response.headers.get('content-type');
+                            if (!ct || !ct.includes('application/json')) throw new Error('Server trả về dữ liệu không đúng định dạng');
+                            return response.json();
+                        })
+                        .then(data => {
+                            const curPb = phongBanSelect.value;
+                            phongBanSelect.innerHTML = '<option value="">Tất cả</option>';
+                            let found = false;
+                            if (Array.isArray(data)) {
+                                data.forEach(pb => {
+                                    const o = document.createElement('option');
+                                    o.value = pb.id;
+                                    o.textContent = pb.ma && pb.ten ? `${pb.ma} - ${pb.ten}` : pb.ten;
+                                    if (pb.id === curPb) { o.selected = true; found = true; }
+                                    phongBanSelect.appendChild(o);
+                                });
+                            }
+                            if (!found && curPb) phongBanSelect.value = '';
+                            initSelect2();
+                        })
+                        .catch(error => {
+                            console.error('Lỗi khi tải danh sách phòng ban:', error);
+                            if (error.message && error.message.includes('quyền')) showError(error.message);
+                        });
+                } else {
+                    phongBanSelect.innerHTML = '<option value="">Tất cả</option>';
+                    @foreach (var pb in Model.PhongBans)
+                    {
+                        @:var o_@(pb.Id.Replace("-","_")) = document.createElement('option');
+                        @:o_@(pb.Id.Replace("-","_")).value = '@pb.Id';
+                        @:o_@(pb.Id.Replace("-","_")).textContent = '@(string.IsNullOrEmpty(pb.Ma) ? pb.Ten : pb.Ma + " - " + pb.Ten)';
+                        @:phongBanSelect.appendChild(o_@(pb.Id.Replace("-","_")));
+                    }
+                    phongBanSelect.value = '';
+                    initSelect2();
+                }
+            });
+        }
+        // ── Load attendance badges via API (client-side fill to bypass stale DLL) ──
+        (function loadAttendanceBadges() {
+            const congKyId = '@Model.SelectedCongKyId';
+            const tuNgay   = '@Model.TuNgay.ToString("yyyy-MM-dd")';
+            const denNgay  = '@Model.DenNgay.ToString("yyyy-MM-dd")';
+            if (!congKyId) return;
+
+            // Collect unique userIds from all attendance cells
+            const cells = Array.from(document.querySelectorAll('td.attendance-cell'));
+            const userIds = [...new Set(cells.map(c => c.dataset.userId).filter(Boolean))];
+            if (!userIds.length) return;
+
+            // Build query string with multiple userIds
+            const params = new URLSearchParams({ congKyId, tuNgay, denNgay });
+            userIds.forEach(uid => params.append('userIds', uid));
+            const url = '@Url.Action("GetCellBadges", "CongNhat")?' + params.toString();
+
+            fetch(url)
+                .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                .then(data => {
+                    cells.forEach(cell => {
+                        const uid = cell.dataset.userId;
+                        const phongBanId = cell.dataset.phongBanId;
+                        const dateIso = cell.dataset.date;
+                        const primaryKey = uid + '_' + phongBanId + '_' + dateIso;
+                        const fallbackKey = uid + '_' + dateIso;
+                        const records = data.hasOwnProperty(primaryKey) ? data[primaryKey] : data[fallbackKey];
+
+                        // Clear whatever server rendered (date text or empty)
+                        cell.innerHTML = '';
+
+                        if (records && records.length > 0) {
+                            // Update data-congnhat-ids
+                            cell.dataset.congnhatIds = records.map(r => r.id).join(',');
+                            records.forEach(rec => {
+                                const span = document.createElement('span');
+                                const hasMau = rec.mau && rec.mau.length > 0;
+                                span.className = 'badge ' + (hasMau ? '' : 'bg-secondary') + ' mb-1 d-inline-block';
+                                span.style.cssText = (hasMau
+                                    ? `background-color:${rec.mau};border-color:${rec.mau};`
+                                    : '') +
+                                    'color:' + (hasMau ? getContrastColor(rec.mau) : '#fff') +
+                                    ';cursor:pointer;padding:4px 8px;line-height:1.2;';
+                                span.dataset.congnhatId = rec.id;
+                                span.dataset.phongBanId = cell.dataset.phongBanId;
+                                span.textContent = rec.ma;
+                                if (rec.hasDX) {
+                                    const sm = document.createElement('small');
+                                    sm.textContent = '(DX)';
+                                    span.appendChild(sm);
+                                }
+                                span.addEventListener('click', function(e) {
+                                    e.stopPropagation();
+                                    openUpdateModal(rec.id, cell.dataset.dateDisplay,
+                                        cell.dataset.userName, cell.dataset.phongBanId);
+                                });
+                                cell.appendChild(span);
+                            });
+                        } else {
+                            cell.dataset.congnhatIds = '';
+                        }
+                    });
+                })
+                .catch(err => console.warn('loadAttendanceBadges error:', err));
+
+            function getContrastColor(hex) {
+                if (!hex) return '#333';
+                try {
+                    const r = parseInt(hex.slice(1,3),16),
+                          g = parseInt(hex.slice(3,5),16),
+                          b = parseInt(hex.slice(5,7),16);
+                    return (r*299+g*587+b*114)/1000 > 128 ? '#333' : '#fff';
+                } catch(e) { return '#333'; }
+            }
+        })();
+
+        // Hover effect for attendance cells (safer than inline Razor with quotes)
+        document.addEventListener('mouseover', function(e) {
+            const cell = e.target.closest('td.attendance-cell');
+            if (cell) cell.style.backgroundColor = cell.dataset.hoverBg || '';
+        });
+        document.addEventListener('mouseout', function(e) {
+            const cell = e.target.closest('td.attendance-cell');
+            if (cell) cell.style.backgroundColor = cell.dataset.outBg || '';
+        });
+    });
+
+
+    function handleCellClick(cellElement) {
+        const userId = cellElement.getAttribute('data-user-id');
+        const phongBanId = cellElement.getAttribute('data-phong-ban-id');
+        const date = cellElement.getAttribute('data-date');
+        const dateDisplay = cellElement.getAttribute('data-date-display');
+        const userName = cellElement.getAttribute('data-user-name');
+        const congnhatIds = cellElement.getAttribute('data-congnhat-ids');
+
+        if (!userId || !date) { console.error('Missing required data attributes'); return; }
+
+        if (congnhatIds && congnhatIds.trim() !== '') {
+            const ids = congnhatIds.split(',').filter(id => id && id.trim() !== '');
+            if (ids.length > 0) {
+                const firstId = ids[0].trim();
+                if (firstId) { openUpdateModal(firstId, dateDisplay, userName, phongBanId); return; }
+            }
+        }
+        openUpdateModalForNew(userId, date, dateDisplay, userName, phongBanId);
+    }
+
+    function openUpdateModalForNew(userId, date, dateDisplay, userName, phongBanId) {
+        const title = `Cập nhật công ${userName} - Ngày ${dateDisplay}`;
+        document.getElementById('updateModalTitle').textContent = title;
+        let url = `@Url.Action("GetDetail", "CongNhat")?userId=${encodeURIComponent(userId)}&date=${encodeURIComponent(date)}`;
+        if (phongBanId) url += `&phongBanId=${encodeURIComponent(phongBanId)}`;
+        _loadModal(url);
+    }
+
+    function openUpdateModal(congNhatId, date, userName, phongBanId) {
+        if (!congNhatId || congNhatId.trim() === '') { console.error('congNhatId is empty'); return; }
+        const title = `Cập nhật công ${userName} - Ngày ${date}`;
+        document.getElementById('updateModalTitle').textContent = title;
+        let url = `@Url.Action("GetDetail", "CongNhat")?id=${encodeURIComponent(congNhatId)}`;
+        if (phongBanId && phongBanId.trim() !== '') url += `&phongBanId=${encodeURIComponent(phongBanId)}`;
+        _loadModal(url);
+    }
+
+    function _loadModal(url) {
+        fetch(url)
+            .then(response => { if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`); return response.text(); })
+            .then(html => {
+                const modalBody = document.getElementById('updateModalBody');
+                if (!modalBody) return;
+                modalBody.innerHTML = html;
+                modalBody.querySelectorAll('script').forEach(oldScript => {
+                    const newScript = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                    newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                    oldScript.parentNode.replaceChild(newScript, oldScript);
+                });
+                setTimeout(() => {
+                    const modalEl = document.getElementById('updateModal');
+                    if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                }, 100);
+            })
+            .catch(error => { console.error('Lỗi khi tải chi tiết:', error); showError('Không thể tải chi tiết: ' + error.message); });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCaLamViec();
+        document.getElementById('selectAll')?.addEventListener('change', function() {
+            document.querySelectorAll('.employee-checkbox').forEach(cb => cb.checked = this.checked);
+        });
+        var today = new Date();
+        document.getElementById('quickTuNgay').value = today.toISOString().split('T')[0];
+        document.getElementById('quickDenNgay').value = today.toISOString().split('T')[0];
+    });
+
+    function loadCaLamViec() {
+        fetch('@Url.Action("GetCaLamViecList", "CongNhat")')
+            .then(response => {
+                if (!response.ok) { if (response.status === 403 || response.status === 401) throw new Error('Bạn không có quyền'); throw new Error(`HTTP error! status: ${response.status}`); }
+                return response.json();
+            })
+            .then(data => {
+                const select = document.getElementById('quickCaLamViecId');
+                if (!select) return;
+                select.innerHTML = '<option value="">-- Chọn ca làm việc --</option>';
+                if (Array.isArray(data)) {
+                    data.forEach(ca => {
+                        const o = document.createElement('option');
+                        o.value = ca.id;
+                        o.textContent = `${ca.ma} (${ca.ten || ''})`;
+                        select.appendChild(o);
+                    });
+                }
+            })
+            .catch(error => { console.error('Lỗi khi tải danh sách ca làm việc:', error); });
+    }
+
+    function openQuickCheckIn() {
+        const table = document.querySelector('#attendanceWrap > table');
+        const checkedBoxes = table ? Array.from(table.querySelectorAll('tbody .employee-checkbox:checked')) : [];
+        if (checkedBoxes.length === 0) { showWarning('Vui lòng chọn ít nhất một nhân viên'); return; }
+        new bootstrap.Modal(document.getElementById('quickCheckInModal')).show();
+    }
+
+    function submitQuickCheckIn() {
+        const table = document.querySelector('#attendanceWrap > table');
+        const checkedBoxes = table ? Array.from(table.querySelectorAll('tbody .employee-checkbox:checked')) : [];
+        const userPhongBanPairs = checkedBoxes.map(cb => {
+            const value = cb.value;
+            const idx = value.indexOf('::');
+            if (idx === -1) return { userId: value, phongBanId: '' };
+            const userId = value.substring(0, idx);
+            const phongBanId = value.substring(idx + 2);
+            return { userId, phongBanId };
+        }).filter(p => p.userId && p.phongBanId);
+
+        if (userPhongBanPairs.length === 0) { showWarning('Vui lòng chọn ít nhất một nhân viên'); return; }
+
+        const caLamViecId = document.getElementById('quickCaLamViecId').value;
+        const tuNgay = document.getElementById('quickTuNgay').value;
+        const denNgay = document.getElementById('quickDenNgay').value;
+
+        if (!caLamViecId) { showWarning('Vui lòng chọn ca làm việc'); return; }
+
+        fetch('@Url.Action("QuickCheckIn", "CongNhat")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+            },
+            body: JSON.stringify({ userPhongBanPairs, caLamViecId, tuNgay, denNgay })
+        })
+        .then(async response => {
+            if (!response.ok) {
+                if (response.status === 403 || response.status === 401) throw new Error('Bạn không có quyền thực hiện thao tác này');
+                const ct = response.headers.get('content-type');
+                if (ct && ct.includes('application/json')) {
+                    try { const j = await response.json(); throw new Error(j.message || 'Có lỗi xảy ra'); } catch { throw new Error(`HTTP error! status: ${response.status}`); }
+                }
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(result => {
+            if (result.success) { showSuccess(result.message || 'Chấm công thành công'); setTimeout(() => location.reload(), 1000); }
+            else showError(result.message || 'Có lỗi xảy ra');
+        })
+        .catch(error => {
+            console.error('Lỗi:', error);
+            showError(error.message && error.message.includes('quyền') ? error.message : 'Có lỗi xảy ra khi thực hiện thao tác');
+        });
+    }
+
+    function openCreateCongKyModal() {
+        const selectedCongKyId = document.getElementById('congKySelect')?.value;
+        const currentYear = new Date().getFullYear();
+        let url = '@Url.Action("Create", "CongKy")';
+        if (selectedCongKyId) url += `?congKyId=${encodeURIComponent(selectedCongKyId)}`;
+        url += `${selectedCongKyId ? '&' : '?'}nam=${currentYear}`;
+        fetch(url)
+            .then(r => r.text())
+            .then(html => {
+                const container = document.getElementById('congKyModalContainer');
+                if (!container) return;
+                container.innerHTML = html;
+                container.querySelectorAll('script').forEach(old => {
+                    const s = document.createElement('script');
+                    Array.from(old.attributes).forEach(a => s.setAttribute(a.name, a.value));
+                    s.appendChild(document.createTextNode(old.innerHTML));
+                    old.parentNode.replaceChild(s, old);
+                });
+                setTimeout(() => {
+                    const el = document.getElementById('createCongKyModal');
+                    if (el) bootstrap.Modal.getOrCreateInstance(el).show();
+                }, 100);
+            })
+            .catch(error => { console.error('Lỗi khi tải form:', error); showError('Không thể tải form tạo mới: ' + error.message); });
+    }
+
+    function onCongKyCreated() { location.reload(); }
+</script>
+<!-- freeze-table replaced by CSS sticky positioning -->
+}

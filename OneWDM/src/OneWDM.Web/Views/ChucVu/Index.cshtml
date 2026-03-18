@@ -1,0 +1,141 @@
+@using OneWDM.Domain.Entities
+@model IEnumerable<ChucVu>
+
+@{
+    ViewData["Title"] = "Chức vụ";
+    var searchTerm = ViewData["SearchTerm"]?.ToString() ?? "";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title"><i class="fas fa-briefcase me-2 text-primary-custom"></i>Chức vụ</h2>
+        <p class="page-subtitle">Quản lý danh mục chức vụ trong hệ thống</p>
+    </div>
+    @if (Context.HasPermissionCode("position.manage"))
+    {
+        <button class="btn btn-primary btn-sm" onclick="openCreateModal()">
+            <i class="fas fa-plus me-1"></i> Thêm mới
+        </button>
+    }
+</div>
+
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex gap-2">
+            <div class="search-bar flex-grow-1">
+                <i class="fas fa-search"></i>
+                <input type="text" name="searchTerm" value="@searchTerm" placeholder="Tìm mã, tên chức vụ..." />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search me-1"></i> Tìm</button>
+            @if (!string.IsNullOrEmpty(searchTerm))
+            {
+                <a asp-action="Index" class="btn btn-secondary btn-sm"><i class="fas fa-times"></i></a>
+            }
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-header-title">
+            <i class="fas fa-briefcase me-2 text-primary-custom"></i>
+            Danh sách chức vụ <span class="badge badge-primary ms-2">@Model.Count()</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-briefcase"></i>
+                <h5>Chưa có chức vụ</h5>
+                <p>Nhấn "Thêm mới" để tạo chức vụ đầu tiên</p>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr><th style="width:50px">#</th><th>Mã</th><th>Tên chức vụ</th><th>Ghi chú</th><th>Trạng thái</th><th style="width:100px">Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @{ int idx = 1; }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-muted-xs">@idx</td>
+                            <td><span class="badge badge-primary fw-semibold">@item.Ma</span></td>
+                            <td class="fw-semibold">@item.Ten</td>
+                            <td class="text-muted-xs">@(item.GhiChu ?? "-")</td>
+                            <td>
+                                <span class="badge @(item.IsActive ? "badge-active" : "badge-inactive")">
+                                    @(item.IsActive ? "Hoạt động" : "Tắt")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    @if (Context.HasPermissionCode("position.manage"))
+                                    {
+                                        <button class="btn btn-icon btn-sm btn-outline-primary" title="Sửa"
+                                                onclick="openEditModal('@item.Id')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-icon btn-sm btn-danger" title="Xóa"
+                                                onclick="confirmDelete('@item.Id', '@item.Ten')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                        idx++;
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="formModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="formModalTitle"><i class="fas fa-briefcase me-2"></i>Chức vụ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="formModalBody">
+                <div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirm -->
+<form id="deleteForm" method="post" style="display:none">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+<script>
+function openCreateModal() {
+    document.getElementById('formModalTitle').innerHTML = '<i class="fas fa-plus me-2"></i>Thêm chức vụ';
+    loadModal('/ChucVu/Create');
+}
+function openEditModal(id) {
+    document.getElementById('formModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Sửa chức vụ';
+    loadModal('/ChucVu/Edit/' + id);
+}
+function loadModal(url) {
+    document.getElementById('formModalBody').innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>';
+    new bootstrap.Modal(document.getElementById('formModal')).show();
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.text())
+        .then(html => document.getElementById('formModalBody').innerHTML = html)
+        .catch(() => document.getElementById('formModalBody').innerHTML = '<div class="alert alert-danger">Lỗi tải form</div>');
+}
+function confirmDelete(id, name) {
+    if (!confirm('Xóa chức vụ "' + name + '"?')) return;
+    const f = document.getElementById('deleteForm');
+    f.action = '/ChucVu/Delete/' + id;
+    f.submit();
+}
+</script>
+}

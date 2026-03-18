@@ -1,0 +1,46 @@
+@using OneWDM.Domain.Entities
+@model IEnumerable<Permission>
+
+@{
+    ViewData["Title"] = "Quyền hạn";
+    var grouped = Model.GroupBy(p => p.Group).OrderBy(g => g.Key);
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title"><i class="fas fa-key me-2 text-primary-custom"></i>Quản lý quyền hạn</h2>
+        <p class="page-subtitle">Danh sách toàn bộ quyền hạn trong hệ thống</p>
+    </div>
+    <div class="badge badge-primary" style="font-size:0.85rem; padding:0.5rem 1rem;">
+        Tổng: @Model.Count() quyền
+    </div>
+</div>
+
+@foreach (var group in grouped)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="card-header-title">
+                <i class="fas fa-folder me-2 text-primary-custom"></i>
+                @(group.Key ?? "Khác") <span class="badge badge-primary ms-2">@group.Count()</span>
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table">
+                <thead>
+                    <tr><th>Mã quyền</th><th>Tên quyền</th><th>Mô tả</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var perm in group.OrderBy(p => p.Code))
+                    {
+                        <tr>
+                            <td><code class="text-primary-custom">@perm.Code</code></td>
+                            <td class="fw-semibold">@perm.Name</td>
+                            <td class="text-muted-xs">@(perm.Description ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

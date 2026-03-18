@@ -1,0 +1,191 @@
+@model IEnumerable<OneWDM.Domain.Entities.CongKy>
+@{
+    ViewData["Title"] = "Công kỳ";
+    var nams       = ViewBag.Nams as IEnumerable<OneWDM.Domain.Entities.DM_Nam> ?? [];
+    var phongBans  = ViewBag.PhongBans as IEnumerable<OneWDM.Domain.Entities.PhongBan> ?? [];
+    var selectedNamId = ViewBag.SelectedNamId as string;
+}
+
+@Html.AntiForgeryToken()
+<div class="page-header">
+    <div>
+        <h2 class="page-title"><i class="fas fa-calendar me-2 text-primary-custom"></i>Công kỳ</h2>
+        <p class="page-subtitle">Quản lý kỳ chấm công theo thời gian</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <select class="form-select form-select-sm" id="namSelect" style="width:130px;"
+                onchange="location='?namId='+this.value">
+            @foreach (var nam in nams)
+            {
+                <option value="@nam.Id" selected="@(nam.Id == selectedNamId ? "selected" : null)">
+                    Năm @nam.Nam
+                </option>
+            }
+        </select>
+        @if (Context.HasPermissionCode("congky.create"))
+        {
+            <button class="btn btn-primary btn-sm" onclick="openModal('/CongKy/Create')">
+                <i class="fas fa-plus me-1"></i> Tạo công kỳ
+            </button>
+        }
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="empty-state py-5">
+            <i class="fas fa-calendar" style="font-size:2.5rem;opacity:.3;"></i>
+            <p class="mt-2 text-muted-xs">Chưa có công kỳ nào cho năm này.</p>
+            @if (Context.HasPermissionCode("congky.create"))
+            {
+                <button class="btn btn-primary btn-sm mt-1" onclick="openModal('/CongKy/Create')">
+                    <i class="fas fa-plus me-1"></i> Tạo công kỳ đầu tiên
+                </button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var ky in Model)
+        {
+            var isOpen  = ky.TrangThai == "Mo";
+            var nbDays  = ky.DenNgay.DayNumber - ky.TuNgay.DayNumber + 1;
+            var pbCount = ky.PhongKys.Count;
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100" style="border-left: 4px solid @(isOpen ? "var(--primary)" : "#6c757d");">
+                    <div class="card-header d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="fw-bold" style="font-size:.95rem;">@ky.Ten</span><br />
+                            <span class="text-muted-xs">@ky.Nam?.Nam</span>
+                        </div>
+                        @if (isOpen)
+                        {
+                            <span class="badge badge-active">Đang mở</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-inactive">Đã đóng</span>
+                        }
+                    </div>
+                    <div class="card-body" style="font-size:.85rem;">
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <div class="text-muted-xs mb-1">Từ ngày</div>
+                                <div class="fw-semibold">@ky.TuNgay.ToDisplay()</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted-xs mb-1">Đến ngày</div>
+                                <div class="fw-semibold">@ky.DenNgay.ToDisplay()</div>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <div class="text-muted-xs mb-1"><i class="fas fa-sun me-1"></i>Số ngày</div>
+                                <div class="fw-bold text-primary-custom">@nbDays ngày</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted-xs mb-1"><i class="fas fa-building me-1"></i>Phòng ban</div>
+                                <div class="fw-bold">@pbCount PB</div>
+                            </div>
+                        </div>
+                        @if (ky.PhongKys.Any())
+                        {
+                            <div class="mt-1">
+                                @foreach (var pk in ky.PhongKys.Take(3))
+                                {
+                                    <span class="badge text-bg-secondary me-1" style="font-size:.7rem;">@(pk.PhongBan == null ? "" : (string.IsNullOrEmpty(pk.PhongBan.Ma) ? pk.PhongBan.Ten : pk.PhongBan.Ma + " - " + pk.PhongBan.Ten))</span>
+                                }
+                                @if (ky.PhongKys.Count > 3)
+                                {
+                                    <span class="badge text-bg-secondary" style="font-size:.7rem;">+@(ky.PhongKys.Count - 3) khác</span>
+                                }
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(ky.GhiChu))
+                        {
+                            <div class="text-muted-xs mt-2">@ky.GhiChu</div>
+                        }
+                    </div>
+                    <div class="card-footer d-flex justify-content-between align-items-center" style="background:transparent;padding:.5rem .75rem;">
+                        <span class="text-muted-xs">@ky.TaoBoi?.FullName · @ky.TaoVao.ToDateDisplay()</span>
+                        <div class="d-flex gap-1">
+                            @if (Context.HasPermissionCode("congky.edit"))
+                            {
+                                <button class="btn btn-secondary btn-sm" onclick="openModal('/CongKy/Edit/@ky.Id')" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-info btn-sm"
+                                        title="Seed nhân sự từ UserPhongBan"
+                                        style="color:#fff;"
+                                        onclick="seedNhanSu('@ky.Id', this)">
+                                    <i class="fas fa-users"></i>
+                                </button>
+                                @if (isOpen)
+                                {
+                                    <form method="post" asp-action="Dong" asp-route-id="@ky.Id"
+                                          onsubmit="return confirm('Đóng công kỳ này?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-warning btn-sm" title="Đóng kỳ">
+                                            <i class="fas fa-lock"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-action="MoLai" asp-route-id="@ky.Id">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-success btn-sm" title="Mở lại">
+                                            <i class="fas fa-lock-open"></i>
+                                        </button>
+                                    </form>
+                                }
+                            }
+                            @if (Context.HasPermissionCode("congky.delete"))
+                            {
+                                <form method="post" asp-action="Delete" asp-route-id="@ky.Id"
+                                      onsubmit="return confirm('Xóa công kỳ này?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+<script>
+async function seedNhanSu(congKyId, btn) {
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    try {
+        const fd = new FormData();
+        fd.append('__RequestVerificationToken', token);
+        const res = await fetch(`/CongKy/ReseedNhanSuPhongKy/${congKyId}`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: fd
+        });
+        const data = await res.json().catch(() => null);
+        if (data?.success) showSuccess(data.message ?? 'Đã seed nhân sự thành công');
+        else showError(data?.message ?? 'Có lỗi xảy ra');
+    } catch(ex) {
+        showError('Không thể kết nối server: ' + ex.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+}
+</script>
+}

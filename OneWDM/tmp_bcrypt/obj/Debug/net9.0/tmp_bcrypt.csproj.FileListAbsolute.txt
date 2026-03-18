@@ -1,0 +1,17 @@
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.csproj.AssemblyReference.cache
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.GeneratedMSBuildEditorConfig.editorconfig
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.AssemblyInfoInputs.cache
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.AssemblyInfo.cs
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.csproj.CoreCompileInputs.cache
+D:\OneWDM\tmp_bcrypt\bin\Debug\net9.0\tmp_bcrypt.exe
+D:\OneWDM\tmp_bcrypt\bin\Debug\net9.0\tmp_bcrypt.deps.json
+D:\OneWDM\tmp_bcrypt\bin\Debug\net9.0\tmp_bcrypt.runtimeconfig.json
+D:\OneWDM\tmp_bcrypt\bin\Debug\net9.0\tmp_bcrypt.dll
+D:\OneWDM\tmp_bcrypt\bin\Debug\net9.0\tmp_bcrypt.pdb
+D:\OneWDM\tmp_bcrypt\bin\Debug\net9.0\BCrypt.Net-Next.dll
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.csproj.Up2Date
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.dll
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\refint\tmp_bcrypt.dll
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.pdb
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\tmp_bcrypt.genruntimeconfig.cache
+D:\OneWDM\tmp_bcrypt\obj\Debug\net9.0\ref\tmp_bcrypt.dll

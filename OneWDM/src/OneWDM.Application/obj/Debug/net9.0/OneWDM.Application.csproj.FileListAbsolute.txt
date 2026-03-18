@@ -1,0 +1,15 @@
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.Application.csproj.AssemblyReference.cache
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.Application.GeneratedMSBuildEditorConfig.editorconfig
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.Application.AssemblyInfoInputs.cache
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.Application.AssemblyInfo.cs
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.Application.csproj.CoreCompileInputs.cache
+d:\OneWDM\src\OneWDM.Application\bin\Debug\net9.0\OneWDM.Application.deps.json
+d:\OneWDM\src\OneWDM.Application\bin\Debug\net9.0\OneWDM.Application.dll
+d:\OneWDM\src\OneWDM.Application\bin\Debug\net9.0\OneWDM.Application.pdb
+d:\OneWDM\src\OneWDM.Application\bin\Debug\net9.0\OneWDM.Domain.dll
+d:\OneWDM\src\OneWDM.Application\bin\Debug\net9.0\OneWDM.Domain.pdb
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.A.8E51165C.Up2Date
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.Application.dll
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\refint\OneWDM.Application.dll
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\OneWDM.Application.pdb
+d:\OneWDM\src\OneWDM.Application\obj\Debug\net9.0\ref\OneWDM.Application.dll

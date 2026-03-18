@@ -1,0 +1,324 @@
+@model CongNhatDetailViewModel
+
+<form id="updateCongNhatForm">
+    <input type="hidden" id="congNhatId" value="@Model.Id" />
+    <input type="hidden" id="userId" value="@Model.UserId" />
+    <input type="hidden" id="ngayLamViec" value="@Model.NgayLamViec.ToString("yyyy-MM-dd")" />
+    <input type="hidden" id="congKyId" value="@Model.CongKyId" />
+    <input type="hidden" id="phongBanId" value="@Model.PhongBanId" />
+
+    @if (string.IsNullOrEmpty(Model.CongKyId))
+    {
+        <div class="alert alert-warning mb-3" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Chưa có kỳ chấm công:</strong> Ngày @Model.NgayLamViec.ToString("dd/MM/yyyy") chưa có kỳ chấm công hoặc nhân sự chưa được phân công vào kỳ. Vui lòng kiểm tra lại.
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label small text-muted mb-1">Nhân viên</label>
+            <div class="fw-medium">@Model.UserName</div>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.PhongBanName))
+        {
+            <div class="col-md-6">
+                <label class="form-label small text-muted mb-1">Phòng ban</label>
+                <div class="fw-medium">@Model.PhongBanName</div>
+            </div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ký hiệu ca</label>
+        <select class="form-select" id="caLamViecId">
+            <option value="">-- Chọn ca làm việc (tùy chọn) --</option>
+        </select>
+        <div id="caLamViecBadge" class="mt-2" style="display:none;"></div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ghi chú</label>
+        <textarea class="form-control" id="ghiChu" rows="2">@Model.GhiChu</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Thời gian trong ca</label>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width:50%;">Từ</th>
+                        <th class="text-center" style="width:50%;">Đến</th>
+                    </tr>
+                </thead>
+                <tbody id="thoiGianTrongCaBody">
+                    @if (Model.ThoiGianTrongCa?.Any() == true)
+                    {
+                        @foreach (var tg in Model.ThoiGianTrongCa)
+                        {
+                            <tr>
+                                <td class="text-center">@tg.GioBatDau.ToString("HH:mm")</td>
+                                <td class="text-center">@tg.GioKetThuc.ToString("HH:mm")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="2" class="text-center text-muted">Chưa có thời gian</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="form-label fw-bold mb-0">Chấm công đột xuất</label>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addCongDotXuatRow()">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:26%;">Từ</th>
+                        <th style="width:26%;">Đến</th>
+                        <th style="width:40%;">Nội dung</th>
+                        <th style="width:8%;"></th>
+                    </tr>
+                </thead>
+                <tbody id="congDotXuatBody">
+                    @if (Model.CongDotXuat?.Any() == true)
+                    {
+                        @foreach (var cdx in Model.CongDotXuat)
+                        {
+                            <tr data-id="@cdx.Id">
+                                <td><input type="time" class="form-control form-control-sm" value="@cdx.GioBatDau" data-field="gioBatDau" /></td>
+                                <td><input type="time" class="form-control form-control-sm" value="@cdx.GioKetThuc" data-field="gioKetThuc" /></td>
+                                <td><input type="text" class="form-control form-control-sm" value="@cdx.GhiChu" placeholder="Nội dung" data-field="ghiChu" /></td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCongDotXuatRow(this)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    @if (Model.CongDotXuat?.Any() != true)
+                    {
+                        <tr>
+                            <td><input type="time" class="form-control form-control-sm" data-field="gioBatDau" /></td>
+                            <td><input type="time" class="form-control form-control-sm" data-field="gioKetThuc" /></td>
+                            <td><input type="text" class="form-control form-control-sm" placeholder="Nội dung" data-field="ghiChu" /></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCongDotXuatRow(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <div>
+            @if (!string.IsNullOrEmpty(Model.Id))
+            {
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteCongNhat('@Model.Id')">
+                    <i class="fas fa-trash me-1"></i> Xóa công
+                </button>
+            }
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitUpdate()">
+                <i class="fas fa-save me-1"></i> Cập nhật
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+(function () {
+    const selectedCaId = '@Model.CaLamViecId';
+
+    function initCaSelect() {
+        const sel = document.getElementById('caLamViecId');
+        if (!sel) { setTimeout(initCaSelect, 100); return; }
+        loadCaLamViecForUpdate(selectedCaId).then(() => {
+            if (sel.value) {
+                loadThoiGianTrongCa(sel.value);
+                const opt = sel.options[sel.selectedIndex];
+                if (opt?.value) updateBadge({ ma: opt.dataset.ma, ten: opt.dataset.ten, mau: opt.dataset.mau });
+            }
+        });
+    }
+
+    document.readyState === 'loading'
+        ? document.addEventListener('DOMContentLoaded', initCaSelect)
+        : setTimeout(initCaSelect, 50);
+})();
+
+function loadCaLamViecForUpdate(selectedId) {
+    return fetch('@Url.Action("GetCaLamViecList","CongNhat")')
+        .then(r => r.json())
+        .then(data => {
+            const sel = document.getElementById('caLamViecId');
+            if (!sel) return;
+            if (!sel.dataset.ev) {
+                sel.addEventListener('change', function () {
+                    const opt = this.options[this.selectedIndex];
+                    if (opt?.value) {
+                        updateBadge({ ma: opt.dataset.ma, ten: opt.dataset.ten, mau: opt.dataset.mau });
+                        loadThoiGianTrongCa(this.value);
+                    } else { hideBadge(); clearThoiGian(); }
+                });
+                sel.dataset.ev = '1';
+            }
+            sel.innerHTML = '<option value="">-- Chọn ca làm việc --</option>';
+            (data || []).forEach(ca => {
+                const o = document.createElement('option');
+                o.value = ca.id;
+                o.textContent = ca.ma + (ca.ten ? ` - ${ca.ten}` : '');
+                o.dataset.ma = ca.ma || '';
+                o.dataset.ten = ca.ten || '';
+                o.dataset.mau = ca.mauHienThi || '';
+                if (ca.id === selectedId) { o.selected = true; updateBadge({ ma: ca.ma, ten: ca.ten, mau: ca.mauHienThi }); }
+                sel.appendChild(o);
+            });
+        })
+        .catch(console.error);
+}
+
+function loadThoiGianTrongCa(caId) {
+    fetch(`@Url.Action("GetThoiGianTrongCa","CongNhat")?caLamViecId=${encodeURIComponent(caId)}`)
+        .then(r => r.json())
+        .then(data => {
+            const tbody = document.getElementById('thoiGianTrongCaBody');
+            if (!tbody) return;
+            if (data?.length) {
+                tbody.innerHTML = data.map(t => `<tr><td class="text-center">${t.gioBatDau}</td><td class="text-center">${t.gioKetThuc}</td></tr>`).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">Chưa có thời gian</td></tr>';
+            }
+        }).catch(console.error);
+}
+
+function clearThoiGian() {
+    const tbody = document.getElementById('thoiGianTrongCaBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">Chưa có thời gian</td></tr>';
+}
+
+function updateBadge({ ma, ten, mau }) {
+    const el = document.getElementById('caLamViecBadge');
+    if (!el || !ma) { hideBadge(); return; }
+    el.innerHTML = mau
+        ? `<span class="badge" style="background-color:${mau};padding:.4em .7em;">${ma}</span>${ten ? ` <span class="text-muted">- ${ten}</span>` : ''}`
+        : `<strong>${ma}</strong>${ten ? ` <span class="text-muted">- ${ten}</span>` : ''}`;
+    el.style.display = 'block';
+}
+
+function hideBadge() {
+    const el = document.getElementById('caLamViecBadge');
+    if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+}
+
+function addCongDotXuatRow() {
+    const tbody = document.getElementById('congDotXuatBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="time" class="form-control form-control-sm" data-field="gioBatDau" /></td>
+        <td><input type="time" class="form-control form-control-sm" data-field="gioKetThuc" /></td>
+        <td><input type="text" class="form-control form-control-sm" placeholder="Nội dung" data-field="ghiChu" /></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCongDotXuatRow(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>`;
+    tbody.appendChild(tr);
+}
+
+function removeCongDotXuatRow(btn) {
+    btn.closest('tr').remove();
+    const tbody = document.getElementById('congDotXuatBody');
+    const rows = [...tbody.querySelectorAll('tr')];
+    if (!rows.length) {
+        addCongDotXuatRow();
+    }
+}
+
+function submitUpdate() {
+    const btn = event.target.closest('button');
+    if (btn?.dataset.processing === 'true') return;
+    if (btn) { btn.dataset.processing = 'true'; btn.disabled = true; btn._orig = btn.innerHTML; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...'; }
+
+    const reset = () => { if (btn && btn._orig) { btn.disabled = false; btn.innerHTML = btn._orig; btn.dataset.processing = 'false'; } };
+
+    const congKyIdVal = document.getElementById('congKyId').value;
+    if (!congKyIdVal) { reset(); showError('Chưa có kỳ chấm công. Vui lòng kiểm tra phân công nhân sự.'); return; }
+
+    const caLamViecId = document.getElementById('caLamViecId').value;
+    const dotXuat = [];
+    let hasIncompleteRow = false;
+    document.querySelectorAll('#congDotXuatBody tr').forEach(row => {
+        const gb = row.querySelector('[data-field="gioBatDau"]')?.value?.trim();
+        const gk = row.querySelector('[data-field="gioKetThuc"]')?.value?.trim();
+        const gc = row.querySelector('[data-field="ghiChu"]')?.value?.trim() || '';
+        if (gb && gk) {
+            dotXuat.push({ id: row.dataset.id || '', gioBatDau: gb, gioKetThuc: gk, ghiChu: gc });
+        } else if (gb || gk || gc) {
+            hasIncompleteRow = true; // có dữ liệu nhưng thiếu giờ
+        }
+    });
+
+    if (hasIncompleteRow && dotXuat.length === 0 && !caLamViecId) {
+        reset(); showWarning('Công đột xuất phải có đủ Giờ bắt đầu và Giờ kết thúc'); return;
+    }
+    if (!caLamViecId && dotXuat.length === 0) { reset(); showWarning('Vui lòng chọn ca làm việc hoặc thêm công đột xuất (nhập đủ giờ bắt đầu và kết thúc)'); return; }
+
+    const data = {
+        id: document.getElementById('congNhatId').value,
+        userId: document.getElementById('userId').value,
+        date: document.getElementById('ngayLamViec').value,
+        congKyId: congKyIdVal,
+        phongBanId: document.getElementById('phongBanId').value || null,
+        caLamViecId: caLamViecId || null,
+        ghiChu: document.getElementById('ghiChu').value || null,
+        congDotXuat: dotXuat
+    };
+
+    fetch('@Url.Action("Update","CongNhat")', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+        },
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.success) { showSuccess(res.message || 'Cập nhật thành công'); setTimeout(() => location.reload(), 900); }
+        else { reset(); showError(res.message || 'Có lỗi xảy ra'); }
+    })
+    .catch(err => { reset(); showError('Lỗi: ' + err.message); });
+}
+
+function deleteCongNhat(id) {
+    if (!id || !confirm('Bạn có chắc muốn xóa bản ghi công này?')) return;
+    fetch('@Url.Action("Delete","CongNhat")', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+        },
+        body: JSON.stringify({ id })
+    })
+    .then(r => r.json())
+    .then(d => d.success ? (showSuccess(d.message || 'Đã xóa'), setTimeout(() => location.reload(), 800)) : showError(d.message || 'Xóa thất bại'))
+    .catch(() => showError('Xóa thất bại'));
+}
+</script>

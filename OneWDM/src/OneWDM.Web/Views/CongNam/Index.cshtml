@@ -1,0 +1,413 @@
+@model IEnumerable<OneWDM.Domain.Entities.CongNam>
+@{
+    ViewData["Title"] = "Công năm";
+    var nams      = ViewBag.Nams as IEnumerable<OneWDM.Domain.Entities.DM_Nam> ?? [];
+    var phongBans = ViewBag.PhongBans as IEnumerable<OneWDM.Domain.Entities.PhongBan> ?? [];
+    var selectedNamId = ViewBag.SelectedNamId as string;
+    var selectedPbId  = ViewBag.SelectedPhongBanId as string;
+    var search = ViewData["Search"]?.ToString();
+
+    var total    = Model.Count();
+    var chuaChot = Model.Count(x => x.TrangThai == "ChuaChot");
+    var xemXet   = Model.Count(x => x.TrangThai == "XemXet");
+    var daDuyet  = Model.Count(x => x.TrangThai == "DaDuyet");
+    var tongCong = Model.Sum(x => x.SoCong);
+
+    var selectedNam = nams.FirstOrDefault(n => n.Id == selectedNamId);
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title"><i class="fas fa-calendar-alt me-2 text-primary-custom"></i>Công năm</h2>
+        <p class="page-subtitle">Quản lý số công theo năm của từng nhân viên</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (Context.HasPermissionCode("congnam.create"))
+        {
+            @if (!string.IsNullOrEmpty(selectedNamId) && !string.IsNullOrEmpty(selectedPbId))
+            {
+                <form method="post" asp-action="QuickCreate" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="namId" value="@selectedNamId" />
+                    <input type="hidden" name="phongBanId" value="@selectedPbId" />
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fas fa-magic me-1"></i> Tạo tự động (phòng ban)
+                    </button>
+                </form>
+            }
+            @if (!string.IsNullOrEmpty(selectedNamId))
+            {
+                <button type="button" class="btn btn-success btn-sm" id="btnTaoTatCaTop"
+                        onclick="taoTatCaNhanVien('@selectedNamId')">
+                    <i class="fas fa-users me-1"></i> Tạo tất cả NV
+                </button>
+            }
+        }
+    </div>
+</div>
+
+@if (TempData["Warning"] != null)
+{
+    <div class="alert alert-warning alert-auto-dismiss alert-dismissible">
+        <i class="fas fa-exclamation-triangle me-1"></i> @TempData["Warning"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Stats row -->
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted-xs mb-1"><i class="fas fa-users me-1"></i> Nhân viên</div>
+            <div class="fw-bold" style="font-size:1.4rem;">@total</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted-xs mb-1"><i class="fas fa-clock me-1"></i> Chưa chốt</div>
+            <div class="fw-bold text-warning" style="font-size:1.4rem;">@chuaChot</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted-xs mb-1"><i class="fas fa-eye me-1"></i> Đang xét</div>
+            <div class="fw-bold text-info" style="font-size:1.4rem;">@xemXet</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+            <div class="text-muted-xs mb-1"><i class="fas fa-check-circle me-1"></i> Đã duyệt</div>
+            <div class="fw-bold text-success" style="font-size:1.4rem;">@daDuyet</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<form method="get" class="card mb-3">
+    <div class="card-body py-2">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-2">
+                <select name="namId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">-- Chọn năm --</option>
+                    @foreach (var nam in nams)
+                    {
+                        <option value="@nam.Id" selected="@(nam.Id == selectedNamId ? "selected" : null)">
+                            Năm @nam.Nam
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="phongBanId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">-- Tất cả phòng ban --</option>
+                    @foreach (var pb in phongBans)
+                    {
+                        <option value="@pb.Id" selected="@(pb.Id == selectedPbId ? "selected" : null)">@(string.IsNullOrEmpty(pb.Ma) ? pb.Ten : pb.Ma + " - " + pb.Ten)</option>
+                    }
+                </select>
+            </div>
+            <div class="col">
+                <input type="text" name="search" class="form-control form-control-sm"
+                       placeholder="Tìm tên, mã nhân viên..." value="@search" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search me-1"></i> Tìm</button>
+                <a href="/CongNam" class="btn btn-secondary btn-sm ms-1">Xóa lọc</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-header-title mb-0">
+            <i class="fas fa-table me-2"></i>Danh sách công năm
+            @if (selectedNam != null)
+            {
+                <span class="badge text-bg-primary ms-1">Năm @selectedNam.Nam</span>
+            }
+            @if (!string.IsNullOrEmpty(selectedPbId))
+            {
+                var pb = phongBans.FirstOrDefault(p => p.Id == selectedPbId);
+                if (pb != null)
+                {
+                    <span class="badge text-bg-secondary ms-1">@(string.IsNullOrEmpty(pb.Ma) ? pb.Ten : pb.Ma + " - " + pb.Ten)</span>
+                }
+            }
+        </h5>
+        @if (total > 0 && Context.HasPermissionCode("congnam.edit"))
+        {
+            <div class="d-flex gap-1">
+                <button class="btn btn-warning btn-sm" onclick="duyetTatCa('XemXet')" title="Gửi xem xét tất cả">
+                    <i class="fas fa-eye me-1"></i>Gửi xét
+                </button>
+                <button class="btn btn-success btn-sm" onclick="duyetTatCa('DaDuyet')" title="Duyệt tất cả">
+                    <i class="fas fa-check-double me-1"></i>Duyệt
+                </button>
+            </div>
+        }
+    </div>
+
+    @if (!nams.Any())
+    {
+        <div class="empty-state py-5">
+            <i class="fas fa-calendar-plus" style="font-size:2.5rem;opacity:.3;"></i>
+            <p class="mt-2 text-muted-xs">Chưa có năm nào được tạo.</p>
+            @if (Context.HasPermissionCode("congnam.create"))
+            {
+                <form method="post" asp-controller="DmNam" asp-action="TaoNamHienTai">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary btn-sm mt-2">
+                        <i class="fas fa-plus me-1"></i> Tạo năm @DateTime.Now.Year
+                    </button>
+                </form>
+            }
+        </div>
+    }
+    else if (!Model.Any())
+    {
+        <div class="empty-state py-4">
+            <i class="fas fa-calendar-alt" style="font-size:2.5rem;opacity:.3;"></i>
+            <p class="mt-2 text-muted-xs">Chưa có dữ liệu công năm.</p>
+            @if (Context.HasPermissionCode("congnam.create") && !string.IsNullOrEmpty(selectedNamId))
+            {
+                <div class="d-flex gap-2 justify-content-center mt-2 flex-wrap">
+                    @if (!string.IsNullOrEmpty(selectedPbId))
+                    {
+                        <form method="post" asp-action="QuickCreate">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="namId" value="@selectedNamId" />
+                            <input type="hidden" name="phongBanId" value="@selectedPbId" />
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fas fa-magic me-1"></i> Tạo tự động theo phòng ban
+                            </button>
+                        </form>
+                    }
+                    <button type="button" class="btn btn-success" id="btnTaoTatCa"
+                            onclick="taoTatCaNhanVien('@selectedNamId')">
+                        <i class="fas fa-users me-1"></i> Tạo cho tất cả nhân viên
+                    </button>
+                    <p class="text-muted-xs w-100 mt-1">
+                        Chọn phòng ban ở bộ lọc phía trên, rồi nhấn "Tạo tự động theo phòng ban" để tạo riêng từng phòng.
+                    </p>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="congNamTable">
+                <thead>
+                    <tr>
+                        <th style="width:32px;">
+                            <input type="checkbox" id="selectAll" onchange="toggleAll(this)" />
+                        </th>
+                        <th>#</th>
+                        <th>Nhân viên</th>
+                        <th>Phòng ban</th>
+                        <th>Chức vụ</th>
+                        <th class="text-center" style="width:110px;">Số công</th>
+                        <th class="text-center" style="width:120px;">Trạng thái</th>
+                        <th>Ghi chú</th>
+                        <th class="text-end" style="width:130px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int idx = 0; }
+                    @foreach (var item in Model)
+                    {
+                        idx++;
+                        <tr data-id="@item.Id" data-tt="@item.TrangThai">
+                            <td><input type="checkbox" class="row-check" value="@item.Id" /></td>
+                            <td class="text-muted-xs">@idx</td>
+                            <td>
+                                <div class="fw-semibold">@item.NhanVien?.FullName</div>
+                                <div class="text-muted-xs">@item.NhanVien?.Ma</div>
+                            </td>
+                            <td class="text-muted-xs">@(item.DonViChamCong == null ? "-" : (string.IsNullOrEmpty(item.DonViChamCong.Ma) ? item.DonViChamCong.Ten : item.DonViChamCong.Ma + " - " + item.DonViChamCong.Ten))</td>
+                            <td class="text-muted-xs">@item.NhanVien?.ChucVu?.Ten</td>
+                            <td class="text-center">
+                                @if (Context.HasPermissionCode("congnam.edit") && item.TrangThai != "DaDuyet")
+                                {
+                                    <input type="number" class="form-control form-control-sm text-center soCongInput"
+                                           style="width:80px;display:inline-block;"
+                                           value="@item.SoCong" min="0" max="366" step="0.5"
+                                           data-id="@item.Id" data-orig="@item.SoCong"
+                                           onblur="saveSoCong(this)" />
+                                }
+                                else
+                                {
+                                    <strong>@item.SoCong.ToString("N1")</strong>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @{
+                                    var (badgeCls, badgeLabel) = item.TrangThai switch {
+                                        "DaDuyet" => ("badge-active", "Đã duyệt"),
+                                        "XemXet"  => ("badge bg-info text-white", "Đang xét"),
+                                        _         => ("badge-inactive", "Chưa chốt")
+                                    };
+                                }
+                                <span class="@badgeCls">@badgeLabel</span>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control form-control-sm ghiChuInput"
+                                       style="font-size:.78rem;" placeholder="Ghi chú..."
+                                       value="@item.GhiChu" data-id="@item.Id"
+                                       onblur="saveGhiChu(this)" />
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex gap-1 justify-content-end">
+                                    @if (Context.HasPermissionCode("congnam.edit"))
+                                    {
+                                        @if (item.TrangThai == "ChuaChot")
+                                        {
+                                            <button class="btn btn-warning btn-sm"
+                                                    onclick="chuyenTT('@item.Id','XemXet')" title="Gửi xem xét">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        }
+                                        @if (item.TrangThai == "XemXet")
+                                        {
+                                            <button class="btn btn-success btn-sm"
+                                                    onclick="chuyenTT('@item.Id','DaDuyet')" title="Phê duyệt">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button class="btn btn-secondary btn-sm"
+                                                    onclick="chuyenTT('@item.Id','ChuaChot')" title="Trả về">
+                                                <i class="fas fa-undo"></i>
+                                            </button>
+                                        }
+                                        @if (item.TrangThai == "DaDuyet")
+                                        {
+                                            <button class="btn btn-secondary btn-sm"
+                                                    onclick="chuyenTT('@item.Id','ChuaChot')" title="Hủy duyệt">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        }
+                                    }
+                                    @if (Context.HasPermissionCode("congnam.delete") && item.TrangThai == "ChuaChot")
+                                    {
+                                        <button class="btn btn-danger btn-sm"
+                                                onclick="xoaBanGhi('@item.Id')" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-secondary fw-bold">
+                        <td colspan="5" class="text-end text-muted-xs">Tổng cộng:</td>
+                        <td class="text-center text-primary-custom">@tongCong.ToString("N1")</td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+<script>
+const csrf = () => document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+async function post(url, body) {
+    const r = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'RequestVerificationToken': csrf(),
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body
+    });
+    return r.json();
+}
+
+async function saveSoCong(inp) {
+    if (inp.value === inp.dataset.orig) return; // no change
+    const d = await post('/CongNam/UpdateSoCong', `id=${inp.dataset.id}&soCong=${inp.value}`);
+    if (d.success) { inp.dataset.orig = inp.value; OneWDM.success('Đã lưu'); }
+    else OneWDM.error(d.message);
+}
+
+async function saveGhiChu(inp) {
+    const id = inp.dataset.id;
+    const so = document.querySelector(`.soCongInput[data-id="${id}"]`)?.value || 0;
+    await post('/CongNam/UpdateSoCong', `id=${id}&soCong=${so}&ghiChu=${encodeURIComponent(inp.value)}`);
+}
+
+async function chuyenTT(id, tt) {
+    const lbl = {XemXet:'gửi xem xét', DaDuyet:'phê duyệt', ChuaChot:'hủy / trả về'};
+    if (!confirm(`Bạn muốn ${lbl[tt] || tt} bản ghi này?`)) return;
+    const d = await post('/CongNam/ChuyenTrangThai', `id=${id}&trangThai=${tt}`);
+    if (d.success) location.reload();
+    else OneWDM.error(d.message);
+}
+
+async function xoaBanGhi(id) {
+    if (!confirm('Xóa bản ghi công năm này?')) return;
+    const d = await post('/CongNam/Delete', `id=${id}`);
+    if (d.success) { document.querySelector(`tr[data-id="${id}"]`)?.remove(); OneWDM.success('Đã xóa'); }
+    else OneWDM.error(d.message);
+}
+
+function toggleAll(cb) {
+    document.querySelectorAll('.row-check').forEach(c => c.checked = cb.checked);
+}
+
+async function duyetTatCa(tt) {
+    const ids = [...document.querySelectorAll('.row-check:checked')].map(c => c.value);
+    if (!ids.length) { OneWDM.warning('Chưa chọn bản ghi nào'); return; }
+    for (const id of ids) {
+        await post('/CongNam/ChuyenTrangThai', `id=${id}&trangThai=${tt}`);
+    }
+    location.reload();
+}
+
+async function taoTatCaNhanVien(namId) {
+    if (!namId) { OneWDM.warning('Vui lòng chọn năm'); return; }
+    ['btnTaoTatCa','btnTaoTatCaTop'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) { b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Đang tạo...'; }
+    });
+    try {
+        const r = await fetch('/CongNam/QuickCreateAll', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': csrf(),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: 'namId=' + encodeURIComponent(namId)
+        });
+        if (r.ok) {
+            let successMsg = 'Tạo thành công! Đang tải lại...';
+            try { const j = await r.json(); if (j.message) successMsg = j.message; } catch {}
+            OneWDM.success(successMsg);
+            setTimeout(() => location.reload(), 900);
+        } else {
+            const txt = await r.text();
+            OneWDM.error('Lỗi ' + r.status + ': ' + (txt.slice(0,120) || 'Không xác định'));
+            ['btnTaoTatCa','btnTaoTatCaTop'].forEach(id => {
+                const b = document.getElementById(id);
+                if (b) { b.disabled = false; b.innerHTML = '<i class="fas fa-users me-1"></i> Tạo tất cả nhân viên'; }
+            });
+        }
+    } catch(e) {
+        OneWDM.error('Lỗi kết nối: ' + e.message);
+        ['btnTaoTatCa','btnTaoTatCaTop'].forEach(id => {
+            const b = document.getElementById(id);
+            if (b) { b.disabled = false; b.innerHTML = '<i class="fas fa-users me-1"></i> Tạo tất cả nhân viên'; }
+        });
+    }
+}
+</script>
+}

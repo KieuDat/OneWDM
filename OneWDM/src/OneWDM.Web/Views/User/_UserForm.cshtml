@@ -1,0 +1,198 @@
+@using OneWDM.Domain.Entities
+@model User
+
+@{
+    var isEdit    = Model?.Id != null && !string.IsNullOrEmpty(Model.Id);
+    var title     = isEdit ? "Cập nhật người dùng" : "Thêm người dùng";
+    var action    = isEdit ? "Edit" : "Create";
+    var roles     = ViewBag.Roles      as IEnumerable<Role>     ?? Enumerable.Empty<Role>();
+    var chucVus   = ViewBag.ChucVus    as IEnumerable<ChucVu>   ?? Enumerable.Empty<ChucVu>();
+    var phongBans = ViewBag.PhongBans  as IEnumerable<PhongBan> ?? Enumerable.Empty<PhongBan>();
+    var selRoles  = ViewBag.SelectedRoles     as List<string> ?? new();
+    var selPBs    = ViewBag.SelectedPhongBans as List<string> ?? new();
+
+    ViewData["Title"] = title;
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">
+            <i class="fas fa-user me-2 text-primary-custom"></i>@title
+        </h2>
+        <p class="page-subtitle">@(isEdit ? "Chỉnh sửa thông tin tài khoản nhân viên" : "Tạo tài khoản nhân viên mới")</p>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>Quay lại
+    </a>
+</div>
+
+<form method="post" asp-controller="User" asp-action="@action" id="userForm">
+    @Html.AntiForgeryToken()
+    @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+    <div class="row g-3">
+
+        <!-- Cột trái: Thông tin cơ bản -->
+        <div class="col-lg-8">
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="card-header-title mb-0">
+                        <i class="fas fa-id-card me-2 text-primary-custom"></i>Thông tin cơ bản
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Mã nhân viên</label>
+                            <input asp-for="Ma" class="form-control" placeholder="VD: NV001" />
+                            <span asp-validation-for="Ma" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label required">Họ và tên</label>
+                            <input asp-for="FullName" class="form-control" placeholder="Nhập họ tên đầy đủ" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Tên đăng nhập</label>
+                            <input asp-for="Username" class="form-control" placeholder="username" autocomplete="off" />
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Mật khẩu
+                                @if (isEdit)
+                                {
+                                    <span class="text-muted-xs ms-1">(để trống = không đổi)</span>
+                                }
+                            </label>
+                            <input type="password" name="password" class="form-control"
+                                   placeholder="@(isEdit ? "Nhập để đổi mật khẩu" : "Mặc định: 123456")"
+                                   autocomplete="new-password" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="email@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Số điện thoại</label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="09x xxx xxxx" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Ngày sinh</label>
+                            <input asp-for="DateOfBirth" type="date" class="form-control"
+                                   value="@(Model?.DateOfBirth?.ToString("yyyy-MM-dd") ?? "")" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Chức vụ</label>
+                            <select asp-for="ChucVuId" class="form-select">
+                                <option value="">-- Chọn chức vụ --</option>
+                                @foreach (var cv in chucVus)
+                                {
+                                    var sel = Model?.ChucVuId == cv.Id;
+                                    <option value="@cv.Id" selected="@sel">
+                                        @(string.IsNullOrEmpty(cv.Ma) ? cv.Ten : cv.Ma + " - " + cv.Ten)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Địa chỉ</label>
+                            <input asp-for="Address" class="form-control" placeholder="Địa chỉ..." />
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+                                <label class="form-check-label" asp-for="IsActive">Kích hoạt tài khoản</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Cột phải: Vai trò & Phòng ban -->
+        <div class="col-lg-4">
+
+            <!-- Vai trò -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="card-header-title mb-0">
+                        <i class="fas fa-shield-alt me-2 text-primary-custom"></i>Vai trò hệ thống
+                    </h6>
+                </div>
+                <div class="card-body" style="max-height:200px;overflow-y:auto;">
+                    @if (!roles.Any())
+                    {
+                        <p class="text-muted small mb-0">Chưa có vai trò nào</p>
+                    }
+                    @foreach (var role in roles)
+                    {
+                        var chk = selRoles.Contains(role.Id);
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox"
+                                   name="selectedRoles" value="@role.Id" id="role_@role.Id"
+                                   @(chk ? "checked" : "") />
+                            <label class="form-check-label small" for="role_@role.Id">@role.Name</label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Phòng ban -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="card-header-title mb-0">
+                        <i class="fas fa-building me-2 text-primary-custom"></i>Khoa / Phòng ban
+                    </h6>
+                    <button type="button" class="btn btn-secondary btn-sm" style="font-size:.72rem;"
+                            onclick="toggleAllPB(this)">Chọn tất cả</button>
+                </div>
+                <div class="card-body" style="max-height:320px;overflow-y:auto;" id="pbListBody">
+                    @if (!phongBans.Any())
+                    {
+                        <p class="text-muted small mb-0">Chưa có phòng ban nào</p>
+                    }
+                    @foreach (var pb in phongBans)
+                    {
+                        var chk = selPBs.Contains(pb.Id);
+                        <div class="form-check mb-1">
+                            <input class="form-check-input pb-check" type="checkbox"
+                                   name="selectedPhongBans" value="@pb.Id" id="pb_@pb.Id"
+                                   @(chk ? "checked" : "") />
+                            <label class="form-check-label small" for="pb_@pb.Id">
+                                @(string.IsNullOrEmpty(pb.Ma) ? pb.Ten : pb.Ma + " - " + pb.Ten)
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer buttons -->
+    <div class="d-flex justify-content-end gap-2 mt-3 pb-3">
+        <a asp-action="Index" class="btn btn-secondary btn-sm">
+            <i class="fas fa-times me-1"></i>Hủy
+        </a>
+        <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fas fa-save me-1"></i>@(isEdit ? "Cập nhật" : "Thêm mới")
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+function toggleAllPB(btn) {
+    const checks = document.querySelectorAll('#pbListBody .pb-check');
+    const anyUnchecked = [...checks].some(cb => !cb.checked);
+    checks.forEach(cb => cb.checked = anyUnchecked);
+    btn.textContent = anyUnchecked ? 'Bỏ chọn tất cả' : 'Chọn tất cả';
+}
+</script>
+}

@@ -1,0 +1,134 @@
+@model IEnumerable<OneWDM.Domain.Entities.CaLamViec>
+@{
+    ViewData["Title"] = "Ca làm việc";
+    var search = ViewData["Search"]?.ToString();
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title"><i class="fas fa-clock me-2 text-primary-custom"></i>Ca làm việc</h2>
+        <p class="page-subtitle">Quản lý ca làm việc và khung giờ chấm công</p>
+    </div>
+    @if (Context.HasPermissionCode("calamviec.create"))
+    {
+        <button class="btn btn-primary btn-sm" onclick="openModal('/CaLamViec/Create')">
+            <i class="fas fa-plus me-1"></i> Thêm ca mới
+        </button>
+    }
+</div>
+
+<!-- Search -->
+<form method="get" class="card mb-3">
+    <div class="card-body py-2">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <input type="text" name="search" class="form-control" placeholder="Tìm mã, tên ca..." value="@search" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search me-1"></i> Tìm</button>
+                <a href="/CaLamViec" class="btn btn-secondary btn-sm ms-1">Xóa lọc</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-header-title">
+            <i class="fas fa-list me-2"></i>Danh sách ca làm việc
+            <span class="badge-count ms-2">@Model.Count()</span>
+        </h5>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state py-5">
+            <i class="fas fa-clock" style="font-size:2.5rem;opacity:0.3;"></i>
+            <p class="mt-2">Chưa có ca làm việc</p>
+            @if (Context.HasPermissionCode("calamviec.create"))
+            {
+                <button class="btn btn-primary btn-sm mt-1" onclick="openModal('/CaLamViec/Create')">
+                    <i class="fas fa-plus me-1"></i> Tạo ca đầu tiên
+                </button>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã ca</th>
+                        <th>Tên ca</th>
+                        <th>Khung giờ</th>
+                        <th>Màu</th>
+                        <th>Trạng thái</th>
+                        <th>Ghi chú</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ca in Model)
+                    {
+                        <tr>
+                            <td><code class="fw-bold">@ca.Ma</code></td>
+                            <td class="fw-semibold">@ca.Ten</td>
+                            <td>
+                                @if (ca.ThoiGianTrongCa.Any())
+                                {
+                                    foreach (var tg in ca.ThoiGianTrongCa.OrderBy(t => t.GioBatDau))
+                                    {
+                                        <span class="badge" style="background:@(ca.MauHienThi ?? "var(--primary)");color:#fff;font-weight:500;">
+                                            @tg.GioBatDau.ToDisplay() – @tg.GioKetThuc.ToDisplay()
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted-xs">Chưa có</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(ca.MauHienThi))
+                                {
+                                    <span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:@ca.MauHienThi;border:2px solid rgba(0,0,0,.15);" title="@ca.MauHienThi"></span>
+                                }
+                            </td>
+                            <td>
+                                @if (ca.IsActive)
+                                {
+                                    <span class="badge badge-active">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-inactive">Tạm dừng</span>
+                                }
+                            </td>
+                            <td class="text-muted-xs">@ca.GhiChu</td>
+                            <td class="text-end">
+                                @if (Context.HasPermissionCode("calamviec.edit"))
+                                {
+                                    <button class="btn btn-secondary btn-sm" onclick="openModal('/CaLamViec/Edit/@ca.Id')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                }
+                                @if (Context.HasPermissionCode("calamviec.delete"))
+                                {
+                                    <form method="post" asp-action="Delete" asp-route-id="@ca.Id" class="d-inline"
+                                          onsubmit="return confirm('Xóa ca @ca.Ten?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger btn-sm ms-1">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+

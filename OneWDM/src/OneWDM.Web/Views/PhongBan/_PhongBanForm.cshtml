@@ -1,0 +1,75 @@
+@using OneWDM.Domain.Entities
+@model PhongBan
+
+@{
+    var parents = ViewBag.Parents as List<PhongBan> ?? new();
+}
+
+<form id="phongBanForm" method="post"
+      action="@(string.IsNullOrEmpty(Model.Id) ? "/PhongBan/Create" : "/PhongBan/Edit/" + Model.Id)">
+    @Html.AntiForgeryToken()
+    @if (!string.IsNullOrEmpty(Model.Id))
+    {
+        <input type="hidden" name="Id" value="@Model.Id" />
+    }
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Mã phòng ban <span class="text-danger">*</span></label>
+            <input type="text" name="Ma" value="@Model.Ma" class="form-control"
+                   placeholder="VD: PNS, PKT..." required maxlength="20" />
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">Tên phòng ban <span class="text-danger">*</span></label>
+            <input type="text" name="Ten" value="@Model.Ten" class="form-control"
+                   placeholder="VD: Phòng nhân sự..." required maxlength="200" />
+        </div>
+        <div class="col-12">
+            <label class="form-label">Trực thuộc</label>
+            <select name="ParentId" class="form-select">
+                <option value="">-- Không có (cấp cao nhất) --</option>
+                @foreach (var pb in parents)
+                {
+                    var sel = pb.Id == Model.ParentId;
+                    <option value="@pb.Id" selected="@sel">@pb.Ma - @pb.Ten</option>
+                }
+            </select>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Ghi chú</label>
+            <textarea name="GhiChu" class="form-control" rows="2">@Model.GhiChu</textarea>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input type="checkbox" name="IsActive" value="true" class="form-check-input"
+                       id="pbActive" @(Model.IsActive || string.IsNullOrEmpty(Model.Id) ? "checked" : "") />
+                <input type="hidden" name="IsActive" value="false" />
+                <label class="form-check-label" for="pbActive">Hoạt động</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="submitPhongBanForm()">
+            <i class="fas fa-save me-1"></i> Lưu
+        </button>
+    </div>
+</form>
+
+<script>
+function submitPhongBanForm() {
+    const form = document.getElementById('phongBanForm');
+    fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(r => r.json()).then(res => {
+        if (res.success) {
+            OneWDM.success(res.message);
+            bootstrap.Modal.getInstance(document.getElementById('formModal'))?.hide();
+            setTimeout(() => location.reload(), 700);
+        } else { OneWDM.error(res.message || 'Có lỗi xảy ra'); }
+    }).catch(() => OneWDM.error('Lỗi kết nối'));
+}
+</script>

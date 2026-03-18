@@ -1,0 +1,176 @@
+@model OneWDM.Domain.Entities.CongKy
+@{
+    // Dùng ViewBag.IsEdit thay vì Model.Id vì BaseEntity auto-sinh Guid khi new()
+    var isEdit   = ViewBag.IsEdit == true;
+    var title    = isEdit ? "Sửa công kỳ" : "Tạo công kỳ";
+    var action   = isEdit ? "Edit" : "Create";
+    var nams     = ViewBag.Nams as IEnumerable<OneWDM.Domain.Entities.DM_Nam> ?? [];
+    var allPB    = ViewBag.AllPhongBans as IEnumerable<OneWDM.Domain.Entities.PhongBan> ?? (ViewBag.PhongBans as IEnumerable<OneWDM.Domain.Entities.PhongBan> ?? []);
+    var assigned = ViewBag.AssignedPhongBanIds as List<string> ?? [];
+}
+<form method="post" asp-controller="CongKy" asp-action="@action" id="ckForm">
+    @Html.AntiForgeryToken()
+    @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+    <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-calendar me-2"></i>@title</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label required">Năm</label>
+                <select asp-for="NamId" class="form-select">
+                    @foreach (var nam in nams)
+                    {
+                        <option value="@nam.Id" selected="@(nam.Id == Model.NamId ? "selected" : null)">Năm @nam.Nam</option>
+                    }
+                </select>
+                <span asp-validation-for="NamId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Tên kỳ <span class="text-muted-xs">(tự động nếu bỏ trống)</span></label>
+                <input asp-for="Ten" class="form-control" placeholder="VD: Kỳ 1/2024, Tháng 3/2024..." />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label required">Từ ngày</label>
+                <input asp-for="TuNgay" type="date" class="form-control"
+                       value="@Model.TuNgay.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="TuNgay" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label required">Đến ngày</label>
+                <input asp-for="DenNgay" type="date" class="form-control"
+                       value="@Model.DenNgay.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="DenNgay" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Số công chuẩn</label>
+                <input asp-for="SoCong" type="number" step="0.5" min="0" class="form-control" placeholder="26" />
+            </div>
+            <div class="col-12">
+                <label class="form-label">Ghi chú</label>
+                <input asp-for="GhiChu" class="form-control" placeholder="Mô tả thêm..." />
+            </div>
+
+            <!-- Phong ban assignment -->
+            <div class="col-12">
+                <label class="form-label">
+                    <i class="fas fa-building me-1"></i>Phòng ban áp dụng
+                    <button type="button" class="btn btn-secondary btn-sm ms-2" id="togglePBBtn" onclick="toggleAllPB(this)">
+                        Chọn tất cả
+                    </button>
+                </label>
+                <div id="pbList" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--border-radius);padding:.5rem;">
+                    @foreach (var pb in allPB)
+                    {
+                        var chk = assigned.Contains(pb.Id) || (!isEdit && !assigned.Any());
+                        <div class="form-check">
+                            <input class="form-check-input pb-check" type="checkbox"
+                                   name="phongBanIds" value="@pb.Id" id="pb_@pb.Id"
+                                   checked="@(chk ? "checked" : null)" />
+                            <label class="form-check-label" for="pb_@pb.Id">@(string.IsNullOrEmpty(pb.Ma) ? pb.Ten : pb.Ma + " - " + pb.Ten)</label>
+                        </div>
+                    }
+                </div>
+                <div class="text-muted-xs mt-1">Chỉ áp dụng chấm công cho các phòng ban được chọn</div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-primary btn-sm"
+                onclick="if(window.submitModalForm) submitModalForm(document.getElementById('ckForm'))">
+            <i class="fas fa-save me-1"></i> Lưu
+        </button>
+    </div>
+</form>
+
+<script>
+function toggleAllPB(btn) {
+    const checks = document.querySelectorAll('#pbList .pb-check');
+    const anyUnchecked = [...checks].some(cb => !cb.checked);
+    // Nếu còn cái chưa tick → tick hết; nếu đã tick hết → bỏ tick hết
+    const newState = anyUnchecked;
+    checks.forEach(cb => cb.checked = newState);
+    if (btn) btn.textContent = newState ? 'Bỏ chọn tất cả' : 'Chọn tất cả';
+}
+
+// ── Tự động tính số ngày công chuẩn (bỏ T7 + CN) ──────────────────────────
+function countWeekdays(from, to) {
+    let count = 0;
+    const d = new Date(from);
+    d.setHours(0,0,0,0);
+    const end = new Date(to);
+    end.setHours(0,0,0,0);
+    while (d <= end) {
+        const dow = d.getDay(); // 0=CN, 6=T7
+        if (dow !== 0 && dow !== 6) count++;
+        d.setDate(d.getDate() + 1);
+    }
+    return count;
+}
+
+// ── Tự động điền Tên kỳ dựa theo Từ ngày ──────────────────────────────────
+function autoFillTen(fromVal) {
+    const tenInput = document.getElementById('Ten');
+    if (!tenInput || fromVal === '') return;
+    const d = new Date(fromVal + 'T00:00:00');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    tenInput.value = `Tháng ${mm}/${yyyy}`;
+}
+
+// ── Tự động điền Đến ngày = ngày cuối tháng của Từ ngày ───────────────────
+function autoFillDenNgay(fromVal) {
+    const denInput = document.getElementById('DenNgay');
+    if (!denInput || fromVal === '') return;
+    const d = new Date(fromVal + 'T00:00:00');
+    const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0); // ngày 0 của tháng sau = ngày cuối tháng này
+    const mm = String(lastDay.getMonth() + 1).padStart(2, '0');
+    const dd = String(lastDay.getDate()).padStart(2, '0');
+    denInput.value = `${lastDay.getFullYear()}-${mm}-${dd}`;
+}
+
+// ── Cập nhật số công chuẩn ──────────────────────────────────────────────────
+function updateSoCong() {
+    const fromVal = document.getElementById('TuNgay')?.value;
+    const toVal   = document.getElementById('DenNgay')?.value;
+    const soInput = document.getElementById('SoCong');
+    if (!fromVal || !toVal || !soInput) return;
+    if (fromVal > toVal) return;
+    soInput.value = countWeekdays(fromVal, toVal);
+}
+
+// ── Init khi từng được inject vào modal (không dùng DOMContentLoaded vì AJAX) ──
+(function initForm() {
+    const tuInput  = document.getElementById('TuNgay');
+    const denInput = document.getElementById('DenNgay');
+    const btn      = document.getElementById('togglePBBtn');
+
+    if (tuInput) {
+        tuInput.addEventListener('change', function() {
+            autoFillTen(this.value);
+            autoFillDenNgay(this.value);
+            updateSoCong();
+        });
+    }
+    if (denInput) {
+        denInput.addEventListener('change', updateSoCong);
+    }
+
+    // Tính ngay khi mở form (trường hợp edit)
+    updateSoCong();
+
+    // Cập nhật text nút chọn tất cả theo trạng thái hiện tại
+    if (btn) {
+        const checks = document.querySelectorAll('#pbList .pb-check');
+        const allTicked = checks.length > 0 && [...checks].every(cb => cb.checked);
+        btn.textContent = allTicked ? 'Bỏ chọn tất cả' : 'Chọn tất cả';
+    }
+
+    document.getElementById('ckForm')?.addEventListener('submit', function(e) {
+        if (window.submitModalForm) { e.preventDefault(); submitModalForm(this); }
+    });
+})();
+</script>

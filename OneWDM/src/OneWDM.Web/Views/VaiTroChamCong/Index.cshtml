@@ -1,0 +1,292 @@
+@{
+    ViewData["Title"] = "Vai trò chấm công";
+    var currentPage  = ViewBag.CurrentPage  as int? ?? 1;
+    var totalPages   = ViewBag.TotalPages   as int? ?? 1;
+    var totalRecords = ViewBag.TotalRecords  as int? ?? 0;
+    var pageSize     = ViewBag.PageSize     as int? ?? 20;
+    var startRecord  = totalRecords == 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    var endRecord    = Math.Min(currentPage * pageSize, totalRecords);
+    var searchTerm   = ViewBag.SearchTerm   as string ?? "";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title"><i class="fas fa-user-check me-2 text-primary-custom"></i>Vai trò chấm công</h2>
+        <p class="page-subtitle">Phân quyền người phụ trách chấm công theo phòng ban</p>
+    </div>
+</div>
+
+<div class="container-fluid px-0">
+    <div class="row g-3 align-items-start">
+
+        @* Panel trái: User list *@
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header">
+                    <h5 class="card-header-title">
+                        <i class="fas fa-users me-2 text-primary-custom"></i>
+                        Danh sách nhân viên
+                        <span class="badge badge-primary ms-2">@totalRecords</span>
+                    </h5>
+                </div>
+
+                <div class="card-body p-2 border-bottom">
+                    <form method="get" id="userSearchForm">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" id="userSearchInput"
+                                   name="searchTerm" placeholder="Mã, tên, username, email..."
+                                   value="@searchTerm">
+                            @if (!string.IsNullOrEmpty(searchTerm))
+                            {
+                                <a href="@Url.Action("Index","VaiTroChamCong")" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            }
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-body p-0" style="overflow-y:auto; max-height:calc(100vh - 340px);">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Họ tên</th>
+                                <th>Username</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userList">
+                            @if (ViewBag.Users != null)
+                            {
+                                foreach (var user in ViewBag.Users)
+                                {
+                                    <tr class="user-item" style="cursor:pointer;"
+                                        data-user-id="@user.Id"
+                                        data-user-name="@user.FullName">
+                                        <td><strong>@user.Ma</strong></td>
+                                        <td>@user.FullName</td>
+                                        <td class="text-muted small">@user.Username</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer bg-white border-top p-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="text-muted small">
+                            @if (totalRecords == 0)
+                            {
+                                <span>Không có dữ liệu</span>
+                            }
+                            else
+                            {
+                                <span>@startRecord–@endRecord / @totalRecords</span>
+                            }
+                        </div>
+                        @if (totalPages > 1)
+                        {
+                            <div class="btn-group btn-group-sm">
+                                @{
+                                    var userIdQs = Context.Request.Query["userId"].ToString();
+                                    var stEnc    = Uri.EscapeDataString(searchTerm);
+                                    var userQs   = string.IsNullOrEmpty(userIdQs) ? "" : "&userId="+userIdQs;
+                                    var prevUrl  = $"?page={currentPage-1}&searchTerm={stEnc}{userQs}";
+                                    var nextUrl  = $"?page={currentPage+1}&searchTerm={stEnc}{userQs}";
+                                }
+                                <a href="@prevUrl" class="btn btn-outline-secondary @(currentPage <= 1 ? "disabled" : "")">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                                <span class="btn btn-light disabled">@currentPage / @totalPages</span>
+                                <a href="@nextUrl" class="btn btn-outline-secondary @(currentPage >= totalPages ? "disabled" : "")">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Panel phải: PhongBan list *@
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header">
+                    <h5 class="card-header-title">
+                        <i class="fas fa-building me-2 text-primary-custom"></i>
+                        Danh sách phòng ban
+                        <span id="selectedUserBadge" class="badge badge-info ms-2" style="display:none;"></span>
+                        <small id="userPhongbanBadge" class="badge badge-secondary ms-2 fw-normal" style="display:none;font-size:0.65em;"></small>
+                    </h5>
+                </div>
+
+                <div class="card-body p-2 border-bottom" id="phongBanSearchContainer" style="display:none;">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="phongBanSearchInput"
+                               placeholder="Tìm kiếm theo mã, tên phòng ban...">
+                        <button class="btn btn-outline-secondary" type="button" id="phongBanSearchClear">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body p-0" style="overflow-y:auto; max-height:calc(100vh - 340px);">
+                    <div id="phongBanListContainer">
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-hand-pointer fa-3x mb-3 d-block"></i>
+                            <p>Vui lòng chọn một nhân viên để xem danh sách phòng ban</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let selectedUserId = null;
+    let allPhongBanData = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const userIdFromUrl = urlParams.get('userId');
+        if (userIdFromUrl) {
+            const row = document.querySelector(`.user-item[data-user-id="${userIdFromUrl}"]`);
+            if (row) row.click();
+        }
+    });
+
+    document.querySelectorAll('.user-item').forEach(item => {
+        item.addEventListener('click', function () {
+            document.querySelectorAll('.user-item').forEach(i => i.classList.remove('table-active'));
+            this.classList.add('table-active');
+            selectedUserId = this.dataset.userId;
+
+            document.getElementById('selectedUserBadge').textContent = this.dataset.userName;
+            document.getElementById('selectedUserBadge').style.display = '';
+            document.getElementById('userPhongbanBadge').style.display = 'none';
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('userId', selectedUserId);
+            window.history.pushState({}, '', url.toString());
+
+            loadPhongBanList(selectedUserId);
+        });
+    });
+
+    function loadPhongBanList(userId) {
+        const container = document.getElementById('phongBanListContainer');
+        container.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i><p class="text-muted mt-2">Đang tải...</p></div>';
+
+        fetch('@Url.Action("GetPhongBanByUser","VaiTroChamCong")' + '?userId=' + encodeURIComponent(userId))
+            .then(r => r.json())
+            .then(data => {
+                if (data.success === false) { showError(data.message || 'Có lỗi xảy ra'); return; }
+                displayUserPhongban(data.userPhongban || []);
+                renderPhongBanList(data.phongBans || []);
+            })
+            .catch(() => showError('Không thể tải danh sách phòng ban'));
+    }
+
+    function displayUserPhongban(list) {
+        const el = document.getElementById('userPhongbanBadge');
+        if (list.length > 0) {
+            el.textContent = list.map(x => (x.ma || '') + (x.ten ? ' - ' + x.ten : '')).join(', ');
+            el.style.display = '';
+        } else {
+            el.style.display = 'none';
+        }
+    }
+
+    function renderPhongBanList(data) {
+        allPhongBanData = data;
+        const searchEl = document.getElementById('phongBanSearchContainer');
+        if (!data || data.length === 0) {
+            document.getElementById('phongBanListContainer').innerHTML =
+                '<div class="text-center text-muted py-5"><i class="fas fa-building fa-2x mb-3 d-block"></i><p>Không có phòng ban nào</p></div>';
+            searchEl.style.display = 'none';
+            return;
+        }
+        searchEl.style.display = 'block';
+        document.getElementById('phongBanSearchInput').value = '';
+        filterPhongBanList();
+    }
+
+    function filterPhongBanList() {
+        const term = (document.getElementById('phongBanSearchInput')?.value || '').toLowerCase().trim();
+        const filtered = term
+            ? allPhongBanData.filter(x =>
+                (x.ma && x.ma.toLowerCase().includes(term)) ||
+                (x.ten && x.ten.toLowerCase().includes(term)))
+            : allPhongBanData;
+
+        const container = document.getElementById('phongBanListContainer');
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="text-center text-muted py-4"><p>Không tìm thấy phòng ban nào</p></div>';
+            return;
+        }
+
+        let html = `
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th style="width:50px;" class="text-center">Chọn</th>
+                    <th>Mã</th>
+                    <th>Tên phòng ban</th>
+                    <th style="width:140px;" class="text-center" title="Phòng ban công tác hiện tại">PB công tác</th>
+                  </tr>
+                </thead>
+                <tbody>`;
+        filtered.forEach(item => {
+            html += `
+              <tr>
+                <td class="text-center">
+                  <input type="checkbox" class="form-check-input"
+                         ${item.isSelected ? 'checked' : ''}
+                         onchange="togglePB('${escAttr(item.id)}', this.checked)">
+                </td>
+                <td><span class="badge badge-primary">${escHtml(item.ma)}</span></td>
+                <td>${escHtml(item.ten)}</td>
+                <td class="text-center">
+                  <input type="checkbox" class="form-check-input" ${item.isPhongBanCongTac ? 'checked' : ''} disabled>
+                </td>
+              </tr>`;
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    }
+
+    function togglePB(phongBanId, isSelected) {
+        if (!selectedUserId) { showError('Vui lòng chọn nhân viên trước'); return; }
+        fetch('@Url.Action("TogglePhongBanChamCong","VaiTroChamCong")', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: selectedUserId, phongBanId, isSelected })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) showSuccess(d.message || 'Cập nhật thành công');
+            else { showError(d.message || 'Có lỗi'); loadPhongBanList(selectedUserId); }
+        })
+        .catch(() => { showError('Không thể kết nối server'); loadPhongBanList(selectedUserId); });
+    }
+
+    function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
+    function escAttr(t) { return (t ?? '').replace(/"/g, '&quot;'); }
+
+    document.getElementById('phongBanSearchInput')?.addEventListener('input', filterPhongBanList);
+    document.getElementById('phongBanSearchClear')?.addEventListener('click', function () {
+        document.getElementById('phongBanSearchInput').value = '';
+        filterPhongBanList();
+    });
+</script>
+}

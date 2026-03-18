@@ -1,0 +1,148 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>OneWDM.Web</name>
+    </assembly>
+    <members>
+        <member name="M:OneWDM.Web.Controllers.ChamCong.CongNhatController.GetAllowedPhongBanIdsAsync(System.String)">
+            <summary>
+            Trả về danh sách phòng ban mà user được phép xem chấm công.
+            Ưu tiên: NhanSuChamCong > UserPhongBan > tất cả (admin).
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.ChamCong.CongNhatController.GetCellBadges(System.String,System.String[],System.String,System.String)">
+            <summary>
+            Trả về JSON badge data để JS render client-side.
+            Key chính: userId_CongNhat.PhongBanId_date → JS lookup theo userId_cell.phongBanId_date
+            → chỉ cell có phongBanId đúng mới hiển thị badge.
+            Fallback userId_date: chỉ dùng cho record cũ có PhongBanId sai (không thuộc NSPK nào).
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.ChamCong.CongKyController.ReseedNhanSuPhongKy(System.String)">
+            <summary>Re-seed NhanSuPhongKy cho một công kỳ từ UserPhongBan (dùng cho công kỳ cũ chưa có nhân sự)</summary>
+        </member>
+        <member name="T:OneWDM.Web.Controllers.HIS.CongNhatController">
+            <summary>
+            HIS API cho nghiệp vụ Chấm công (CongNhat).
+            Route: api/HIS/CongNhat/{action}
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.CongNhatController.KiemTraChamCong(System.String)">
+            <summary>
+            HIS gọi để kiểm tra nhân sự đã được chấm công hay chưa tại thời điểm hiện tại.
+            GET api/HIS/CongNhat/KiemTraChamCong?userId=...
+            Output: { userId, hasChecked, ThoiGianBatDau, ThoiGianKetThuc }
+            </summary>
+        </member>
+        <member name="T:OneWDM.Web.Controllers.HIS.HisBaseController">
+            <summary>
+            Base cho tất cả HIS API controllers.
+            Route chung: api/HIS/{controller}/{action}
+            Ví dụ:
+              POST api/HIS/CongNhat/KiemTraChamCong
+              POST api/HIS/LogTimeValidation/Save
+              GET  api/HIS/LogTimeValidation/List
+            </summary>
+        </member>
+        <member name="T:OneWDM.Web.Controllers.HIS.LogTimeValidationController">
+            <summary>
+            HIS API cho nghiệp vụ Log_TimeValidatetion (kiểm tra giờ làm việc).
+            Route: api/HIS/LogTimeValidation/{action}
+            RESULT: 0 = Không vi phạm | 1 = Vi phạm
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.LogTimeValidationController.ParseCreateDate(System.String)">
+            <summary>
+            Parse chuỗi thời gian định dạng HHmmddMMyyyy → DateTime.
+            Ví dụ: "083000182026" → 18/03/2026 08:30:00
+            Trả về null nếu chuỗi rỗng hoặc không hợp lệ.
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.LogTimeValidationController.SanitizeGuid(System.String)">
+            <summary>
+            Kiểm tra chuỗi có phải GUID hợp lệ không.
+            Nếu không hợp lệ (vd: "string", rỗng, null) → trả về null để tránh FK violation.
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.LogTimeValidationController.Save(OneWDM.Web.Controllers.HIS.SaveLogRequest)">
+            <summary>
+            HIS gọi để lưu một bản ghi kiểm tra giờ làm việc.
+            POST api/HIS/LogTimeValidation/Save
+            Body (JSON): SaveLogRequest
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.LogTimeValidationController.SaveBatch(System.Collections.Generic.List{OneWDM.Web.Controllers.HIS.SaveLogRequest})">
+            <summary>
+            HIS gọi để lưu nhiều bản ghi cùng lúc (batch).
+            POST api/HIS/LogTimeValidation/SaveBatch
+            Body (JSON array): List&lt;SaveLogRequest&gt;
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.LogTimeValidationController.List(System.String,System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Nullable{System.Byte},System.Int32,System.Int32)">
+            <summary>
+            Lấy danh sách log có phân trang và bộ lọc.
+            GET api/HIS/LogTimeValidation/List?userId=...&amp;result=1&amp;from=2026-03-01&amp;page=1&amp;pageSize=50
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.LogTimeValidationController.GetById(System.String)">
+            <summary>
+            Lấy chi tiết một bản ghi theo ID.
+            GET api/HIS/LogTimeValidation/GetById?id=...
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Controllers.HIS.LogTimeValidationController.Summary(System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
+            <summary>
+            Thống kê vi phạm / không vi phạm.
+            GET api/HIS/LogTimeValidation/Summary?userId=...&amp;from=2026-03-01&amp;to=2026-03-31
+            </summary>
+        </member>
+        <member name="T:OneWDM.Web.Controllers.HIS.SaveLogRequest">
+            <summary>DTO HIS gửi lên để lưu một bản ghi Log_TimeValidatetion</summary>
+        </member>
+        <member name="P:OneWDM.Web.Controllers.HIS.SaveLogRequest.UserId">
+            <summary>ID nhân viên (GUID string)</summary>
+        </member>
+        <member name="P:OneWDM.Web.Controllers.HIS.SaveLogRequest.FunctionWPID">
+            <summary>Mã chức năng/Workpiece ID trong HIS</summary>
+        </member>
+        <member name="P:OneWDM.Web.Controllers.HIS.SaveLogRequest.CreateDate">
+            <summary>
+            Thời điểm kiểm tra, định dạng <b>HHmmddMMyyyy</b>.
+            Ví dụ: 08:30:00 ngày 18/03/2026 → <c>"083000182026"</c>.
+            Nếu null hoặc rỗng sẽ dùng DateTime.Now của server.
+            </summary>
+        </member>
+        <member name="P:OneWDM.Web.Controllers.HIS.SaveLogRequest.Result">
+            <summary>0: Không vi phạm | 1: Vi phạm</summary>
+        </member>
+        <member name="P:OneWDM.Web.Controllers.HIS.SaveLogRequest.Reason">
+            <summary>Lý do vi phạm (không bắt buộc)</summary>
+        </member>
+        <member name="P:OneWDM.Web.Controllers.HIS.SaveLogRequest.TimeWork">
+            <summary>Mô tả giờ làm việc (vd: "08:00 - 17:00")</summary>
+        </member>
+        <member name="P:OneWDM.Web.Controllers.HIS.SaveLogRequest.PhongBanId">
+            <summary>ID phòng ban (nếu có)</summary>
+        </member>
+        <member name="T:OneWDM.Web.Helpers.DateTimeExtensions">
+            <summary>
+            Format thống nhất toàn hệ thống:
+              - Có cả giờ + ngày  →  HH:mm:ss dd/MM/yyyy
+              - Chỉ giờ            →  HH:mm:ss
+              - Chỉ ngày          →  dd/MM/yyyy
+            </summary>
+        </member>
+        <member name="M:OneWDM.Web.Helpers.DateTimeExtensions.ToDisplay(System.DateTime)">
+            <summary>HH:mm:ss dd/MM/yyyy</summary>
+        </member>
+        <member name="M:OneWDM.Web.Helpers.DateTimeExtensions.ToDateDisplay(System.DateTime)">
+            <summary>Chỉ ngày: dd/MM/yyyy</summary>
+        </member>
+        <member name="M:OneWDM.Web.Helpers.DateTimeExtensions.ToTimeDisplay(System.DateTime)">
+            <summary>Chỉ giờ: HH:mm:ss hoặc HH:mm</summary>
+        </member>
+        <member name="M:OneWDM.Web.Helpers.DateTimeExtensions.ToShiftDisplay(System.TimeOnly,System.TimeOnly)">
+            <summary>Giờ bắt đầu + kết thúc của ca: HH:mm - HH:mm</summary>
+        </member>
+    </members>
+</doc>

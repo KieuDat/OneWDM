@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_Layout";
+}
+
+<div class="auth-card">
+    <div class="text-center mb-4">
+        <div class="mb-3">
+            <img src="~/img/LogoOnemes.png" alt="OneWDM" style="height:72px;width:auto;object-fit:contain;" />
+        </div>
+        <p class="auth-subtitle">Hệ thống quản lý nhân sự &amp; chấm công</p>
+    </div>
+
+    <form method="post" asp-controller="Account" asp-action="Login">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                @Html.ValidationSummary(false, "", new { @class = "" })
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="mb-3">
+            <label class="form-label">Tên đăng nhập</label>
+            <div class="input-group">
+                <span class="input-group-text" style="background: var(--bg-body); border: 1.5px solid var(--border-color); border-right: none; color: var(--text-muted);">
+                    <i class="fas fa-user"></i>
+                </span>
+                <input type="text" name="username" class="form-control" placeholder="Nhập tên đăng nhập" autocomplete="username" required autofocus style="border-left: none;" />
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Mật khẩu</label>
+            <div class="input-group">
+                <span class="input-group-text" style="background: var(--bg-body); border: 1.5px solid var(--border-color); border-right: none; color: var(--text-muted);">
+                    <i class="fas fa-lock"></i>
+                </span>
+                <input type="password" name="password" id="passwordField" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required style="border-left: none; border-right: none;" />
+                <button type="button" class="input-group-text" style="background: var(--bg-body); border: 1.5px solid var(--border-color); border-left: none; cursor: pointer;" onclick="togglePass()">
+                    <i class="fas fa-eye" id="passEyeIcon" style="color: var(--text-muted);"></i>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2" style="font-size: 1rem;">
+            <i class="fas fa-sign-in-alt me-2"></i> Đăng nhập
+        </button>
+    </form>
+
+    <div class="text-center mt-4 text-muted-xs" style="font-size: 0.78rem;">
+        <i class="fas fa-lock me-1"></i> Bảo mật SSL &bull; OneWDM v2.0
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function togglePass() {
+    const field = document.getElementById('passwordField');
+    const icon = document.getElementById('passEyeIcon');
+    if (field.type === 'password') {
+        field.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        field.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+</script>
+}

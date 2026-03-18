@@ -1,0 +1,204 @@
+@using OneWDM.Domain.Entities
+@model IEnumerable<Role>
+
+@{
+    ViewData["Title"] = "Vai trò";
+}
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title"><i class="fas fa-shield-alt me-2 text-primary-custom"></i>Vai trò hệ thống</h2>
+        <p class="page-subtitle">Quản lý vai trò và phân quyền cho người dùng</p>
+    </div>
+    @if (Context.HasPermissionCode("role.create"))
+    {
+        <button class="btn btn-primary btn-sm" onclick="openCreateModal()">
+            <i class="fas fa-plus me-1"></i> Thêm vai trò
+        </button>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-header-title">
+            <i class="fas fa-shield-alt me-2 text-primary-custom"></i>
+            Danh sách vai trò <span class="badge badge-primary ms-2">@Model.Count()</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-shield-alt"></i>
+                <h5>Chưa có vai trò</h5>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr><th>#</th><th>Tên vai trò</th><th>Mô tả</th><th class="text-center">Số quyền</th><th class="text-center">Số NV</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @{ int idx = 1; }
+                    @foreach (var role in Model)
+                    {
+                        <tr>
+                            <td class="text-muted-xs">@idx</td>
+                            <td><span class="fw-semibold">@role.Name</span></td>
+                            <td class="text-muted-xs">@(role.Description ?? "—")</td>
+                            <td class="text-center"><span class="badge badge-primary">@role.RolePermissions.Count</span></td>
+                            <td class="text-center"><span class="badge badge-primary">@role.UserRoles.Count</span></td>
+                            <td><span class="badge @(role.IsActive ? "badge-active" : "badge-inactive")">@(role.IsActive ? "Hoạt động" : "Tắt")</span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    @if (Context.HasPermissionCode("role.edit"))
+                                    {
+                                        <button class="btn btn-icon btn-sm btn-outline-primary" title="Sửa"
+                                                onclick="openEditModal('@role.Id')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    }
+                                    @if (Context.HasPermissionCode("permission.manage"))
+                                    {
+                                        <button class="btn btn-icon btn-sm btn-outline-primary" title="Phân quyền"
+                                                onclick="openPermModal('@role.Id','@role.Name')">
+                                            <i class="fas fa-key"></i>
+                                        </button>
+                                    }
+                                    @if (Context.HasPermissionCode("role.delete"))
+                                    {
+                                        <button class="btn btn-icon btn-sm btn-danger" title="Xóa"
+                                                onclick="confirmDelete('@role.Id','@role.Name')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                        idx++;
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<!-- Form Modal -->
+<div class="modal fade" id="formModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="formModalTitle"><i class="fas fa-shield-alt me-2"></i>Vai trò</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="formModalBody">
+                <div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Permission Modal -->
+<div class="modal fade" id="permModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-key me-2"></i>Phân quyền: <span id="permRoleName"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="permModalBody">
+                <div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary btn-sm" id="savePermBtn" onclick="savePermissions()">
+                    <i class="fas fa-save me-1"></i> Lưu quyền
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" method="post" style="display:none">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+<script>
+let currentRoleId = '';
+
+function openCreateModal() {
+    document.getElementById('formModalTitle').innerHTML = '<i class="fas fa-plus me-2"></i>Thêm vai trò';
+    loadModal('/Role/Create');
+}
+function openEditModal(id) {
+    document.getElementById('formModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Sửa vai trò';
+    loadModal('/Role/Edit/' + id);
+}
+function loadModal(url) {
+    document.getElementById('formModalBody').innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>';
+    new bootstrap.Modal(document.getElementById('formModal')).show();
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.text())
+        .then(html => document.getElementById('formModalBody').innerHTML = html)
+        .catch(() => document.getElementById('formModalBody').innerHTML = '<div class="alert alert-danger">Lỗi tải form</div>');
+}
+
+async function openPermModal(roleId, roleName) {
+    currentRoleId = roleId;
+    document.getElementById('permRoleName').textContent = roleName;
+    document.getElementById('permModalBody').innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary" role="status"></div></div>';
+    new bootstrap.Modal(document.getElementById('permModal')).show();
+
+    try {
+        const [allPerms, rolePerms] = await Promise.all([
+            fetch('/api/Permissions/all').then(r => r.json()),
+            fetch('/api/Permissions/role/' + roleId).then(r => r.json())
+        ]);
+        const assignedIds = new Set(rolePerms.map(p => p.id));
+        const grouped = {};
+        allPerms.forEach(p => { if (!grouped[p.group]) grouped[p.group] = []; grouped[p.group].push(p); });
+
+        let html = '<div class="row g-2">';
+        for (const [grp, perms] of Object.entries(grouped)) {
+            html += `<div class="col-12"><div class="card" style="background:#f8fafc"><div class="card-body py-2"><div class="fw-semibold text-muted-xs mb-2"><i class="fas fa-folder me-1"></i>${grp}</div><div class="d-flex flex-wrap gap-2">`;
+            perms.forEach(p => {
+                const chk = assignedIds.has(p.id) ? 'checked' : '';
+                html += `<div class="form-check form-check-inline"><input type="checkbox" class="form-check-input perm-check" id="perm-${p.id}" value="${p.id}" ${chk}/><label class="form-check-label" for="perm-${p.id}" style="font-size:0.8rem">${p.name}</label></div>`;
+            });
+            html += '</div></div></div></div>';
+        }
+        html += '</div>';
+        html += '<div class="mt-3 d-flex gap-2"><button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllPerms(true)"><i class="fas fa-check-square me-1"></i>Chọn tất cả</button><button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllPerms(false)"><i class="fas fa-square me-1"></i>Bỏ chọn</button></div>';
+        document.getElementById('permModalBody').innerHTML = html;
+    } catch {
+        document.getElementById('permModalBody').innerHTML = '<div class="alert alert-danger">Lỗi tải quyền</div>';
+    }
+}
+
+function toggleAllPerms(val) {
+    document.querySelectorAll('.perm-check').forEach(c => c.checked = val);
+}
+
+async function savePermissions() {
+    const ids = [...document.querySelectorAll('.perm-check:checked')].map(c => c.value);
+    const token = document.querySelector('#deleteForm input[name="__RequestVerificationToken"]').value;
+    const res = await fetch('/Role/SavePermissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+        body: JSON.stringify({ roleId: currentRoleId, permissionIds: ids })
+    }).then(r => r.json());
+    if (res.success) {
+        OneWDM.success(res.message);
+        bootstrap.Modal.getInstance(document.getElementById('permModal'))?.hide();
+        setTimeout(() => location.reload(), 700);
+    } else { OneWDM.error(res.message); }
+}
+
+function confirmDelete(id, name) {
+    if (!confirm('Xóa vai trò "' + name + '"?')) return;
+    const f = document.getElementById('deleteForm');
+    f.action = '/Role/Delete/' + id;
+    f.submit();
+}
+</script>
+}

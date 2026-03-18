@@ -1,0 +1,313 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OneWDM - API",
+    "description": " ",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/HIS/CongNhat/KiemTraChamCong": {
+      "get": {
+        "tags": [
+          "CongNhat"
+        ],
+        "summary": "HIS gọi để kiểm tra nhân sự đã được chấm công hay chưa tại thời điểm hiện tại.\r\nGET api/HIS/CongNhat/KiemTraChamCong?userId=...\r\nOutput: { userId, hasChecked, ThoiGianBatDau, ThoiGianKetThuc }",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/HIS/LogTimeValidation/Save": {
+      "post": {
+        "tags": [
+          "LogTimeValidation"
+        ],
+        "summary": "HIS gọi để lưu một bản ghi kiểm tra giờ làm việc.\r\nPOST api/HIS/LogTimeValidation/Save\r\nBody (JSON): SaveLogRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLogRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLogRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLogRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/HIS/LogTimeValidation/SaveBatch": {
+      "post": {
+        "tags": [
+          "LogTimeValidation"
+        ],
+        "summary": "HIS gọi để lưu nhiều bản ghi cùng lúc (batch).\r\nPOST api/HIS/LogTimeValidation/SaveBatch\r\nBody (JSON array): List<SaveLogRequest>",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SaveLogRequest"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SaveLogRequest"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SaveLogRequest"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/HIS/LogTimeValidation/List": {
+      "get": {
+        "tags": [
+          "LogTimeValidation"
+        ],
+        "summary": "Lấy danh sách log có phân trang và bộ lọc.\r\nGET api/HIS/LogTimeValidation/List?userId=...&result=1&from=2026-03-01&page=1&pageSize=50",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "functionwpid",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phongBanId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/HIS/LogTimeValidation/GetById": {
+      "get": {
+        "tags": [
+          "LogTimeValidation"
+        ],
+        "summary": "Lấy chi tiết một bản ghi theo ID.\r\nGET api/HIS/LogTimeValidation/GetById?id=...",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/HIS/LogTimeValidation/Summary": {
+      "get": {
+        "tags": [
+          "LogTimeValidation"
+        ],
+        "summary": "Thống kê vi phạm / không vi phạm.\r\nGET api/HIS/LogTimeValidation/Summary?userId=...&from=2026-03-01&to=2026-03-31",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phongBanId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SaveLogRequest": {
+        "required": [
+          "functionWPID",
+          "timeWork",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "minLength": 1,
+            "type": "string",
+            "description": "ID nhân viên (GUID string)"
+          },
+          "functionWPID": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Mã chức năng/Workpiece ID trong HIS"
+          },
+          "createDate": {
+            "type": "string",
+            "description": "Thời điểm kiểm tra, định dạng <b>HHmmddMMyyyy</b>.\r\nVí dụ: 08:30:00 ngày 18/03/2026 → `\"083000182026\"`.\r\nNếu null hoặc rỗng sẽ dùng DateTime.Now của server.",
+            "nullable": true
+          },
+          "result": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "integer",
+            "description": "0: Không vi phạm | 1: Vi phạm",
+            "format": "int32"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": "string",
+            "description": "Lý do vi phạm (không bắt buộc)",
+            "nullable": true
+          },
+          "timeWork": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Mô tả giờ làm việc (vd: \"08:00 - 17:00\")"
+          },
+          "phongBanId": {
+            "type": "string",
+            "description": "ID phòng ban (nếu có)",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "DTO HIS gửi lên để lưu một bản ghi Log_TimeValidatetion"
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "description": "API Key để HIS xác thực (nếu được bật)",
+        "name": "X-HIS-ApiKey",
+        "in": "header"
+      }
+    }
+  }
+}

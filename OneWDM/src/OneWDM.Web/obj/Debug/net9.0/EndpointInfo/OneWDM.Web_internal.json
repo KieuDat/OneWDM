@@ -1,0 +1,78 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OneWDM – Internal API",
+    "description": "API nội bộ (CaLamViec, PhongBan, Permissions…) dùng cho giao diện web.",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/CaLamViec/list": {
+      "get": {
+        "tags": [
+          "CaLamViec"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Permissions/all": {
+      "get": {
+        "tags": [
+          "Permissions"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Permissions/role/{roleId}": {
+      "get": {
+        "tags": [
+          "Permissions"
+        ],
+        "parameters": [
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/PhongBanApi/list": {
+      "get": {
+        "tags": [
+          "PhongBanApi"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "description": "API Key để HIS xác thực (nếu được bật)",
+        "name": "X-HIS-ApiKey",
+        "in": "header"
+      }
+    }
+  }
+}

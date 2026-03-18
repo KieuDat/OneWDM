@@ -1,0 +1,148 @@
+@model OneWDM.Domain.Entities.CaLamViec
+@{
+    // Dùng ViewBag.IsEdit thay vì Model.Id vì BaseEntity auto-sinh Guid khi new()
+    var isEdit   = ViewBag.IsEdit == true;
+    var title    = isEdit ? "Sửa ca làm việc" : "Thêm ca làm việc";
+    var action   = isEdit ? "Edit" : "Create";
+}
+<form method="post" asp-controller="CaLamViec" asp-action="@action" id="caForm">
+    @Html.AntiForgeryToken()
+    @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+
+    <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-clock me-2"></i>@title</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label required">Mã ca</label>
+                <input asp-for="Ma" class="form-control" placeholder="VD: CA1, HC, DC..." />
+                <span asp-validation-for="Ma" class="text-danger small"></span>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label">Tên ca</label>
+                <input asp-for="Ten" class="form-control" placeholder="VD: Ca hành chính, Ca đêm..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Màu hiển thị</label>
+                <div class="d-flex gap-2 align-items-center">
+                    <input type="color" asp-for="MauHienThi" class="form-control form-control-color"
+                           value="@(Model.MauHienThi ?? "#4682B4")" style="width:50px;padding:2px;" />
+                    <input asp-for="MauHienThi" class="form-control" placeholder="#4682B4" id="mauInput" />
+                </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveChk" />
+                    <label class="form-check-label" for="isActiveChk">Hoạt động</label>
+                </div>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Ghi chú</label>
+                <input asp-for="GhiChu" class="form-control" placeholder="Mô tả thêm về ca..." />
+            </div>
+
+            <!-- Time slots -->
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0"><i class="fas fa-hourglass-half me-1"></i>Khung giờ trong ca</label>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addTimeSlot()">
+                        <i class="fas fa-plus me-1"></i> Thêm khung giờ
+                    </button>
+                </div>
+                <div id="timeSlots">
+                    @if (Model.ThoiGianTrongCa.Any())
+                    {
+                        foreach (var tg in Model.ThoiGianTrongCa.OrderBy(t => t.GioBatDau))
+                        {
+                            <div class="row g-2 mb-2 time-slot-row align-items-center">
+                                <div class="col">
+                                    <div class="input-group">
+                                        <span class="input-group-text text-muted-xs" style="font-size:.75rem;">Từ</span>
+                                        <input type="time" name="gioBatDau" class="form-control" value="@tg.GioBatDau.ToString("HH:mm")" required />
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="input-group">
+                                        <span class="input-group-text text-muted-xs" style="font-size:.75rem;">Đến</span>
+                                        <input type="time" name="gioKetThuc" class="form-control" value="@tg.GioKetThuc.ToString("HH:mm")" required />
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.time-slot-row').remove()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <!-- default empty slot -->
+                        <div class="row g-2 mb-2 time-slot-row align-items-center">
+                            <div class="col">
+                                <div class="input-group">
+                                    <span class="input-group-text text-muted-xs" style="font-size:.75rem;">Từ</span>
+                                    <input type="time" name="gioBatDau" class="form-control" value="07:00" />
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="input-group">
+                                    <span class="input-group-text text-muted-xs" style="font-size:.75rem;">Đến</span>
+                                    <input type="time" name="gioKetThuc" class="form-control" value="16:00" />
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.time-slot-row').remove()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-primary btn-sm"
+                onclick="if(window.submitModalForm) submitModalForm(document.getElementById('caForm'))">
+            <i class="fas fa-save me-1"></i> Lưu
+        </button>
+    </div>
+</form>
+
+<script>
+function addTimeSlot() {
+    const html = `<div class="row g-2 mb-2 time-slot-row align-items-center">
+        <div class="col"><div class="input-group">
+            <span class="input-group-text text-muted-xs" style="font-size:.75rem;">Từ</span>
+            <input type="time" name="gioBatDau" class="form-control" value="07:00" />
+        </div></div>
+        <div class="col"><div class="input-group">
+            <span class="input-group-text text-muted-xs" style="font-size:.75rem;">Đến</span>
+            <input type="time" name="gioKetThuc" class="form-control" value="16:00" />
+        </div></div>
+        <div class="col-auto">
+            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.time-slot-row').remove()">
+                <i class="fas fa-times"></i></button></div></div>`;
+    document.getElementById('timeSlots').insertAdjacentHTML('beforeend', html);
+}
+
+// Sync color picker <-> text input
+(function initCaForm() {
+    const picker = document.querySelector('#caForm input[type="color"]');
+    const text   = document.getElementById('mauInput');
+    if (picker && text) {
+        picker.addEventListener('input', () => text.value = picker.value);
+        text.addEventListener('input', () => {
+            if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value;
+        });
+    }
+    // Submit via AJAX if in modal
+    document.getElementById('caForm')?.addEventListener('submit', function(e) {
+        if (window.submitModalForm) { e.preventDefault(); submitModalForm(this); }
+    });
+})();
+</script>

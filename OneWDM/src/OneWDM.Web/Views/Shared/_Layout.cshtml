@@ -1,0 +1,232 @@
+@using OneWDM.Web.Helpers
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - OneWDM</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await Html.PartialAsync("_ThemeStyles")
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <!-- Top Navbar -->
+        <nav class="navbar navbar-expand-lg fixed-top">
+            <div class="container-fluid d-flex align-items-center gap-2">
+                <button class="btn-sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a class="navbar-brand ms-1" asp-controller="CongNhat" asp-action="Index">
+                    <img src="~/img/LogoOnemes.png" alt="OneWDM" style="height:38px;width:auto;object-fit:contain;" />
+                </a>
+
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <li class="nav-item dropdown list-unstyled mb-0">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                            <div class="user-avatar">
+                                @(User.FindFirst("FullName")?.Value?.Substring(0, 1).ToUpper() ?? "U")
+                            </div>
+                            <span class="d-none d-md-inline fw-semibold" style="font-size:0.875rem;">
+                                @User.FindFirst("FullName")?.Value
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <span class="dropdown-item-text text-muted-xs px-3 py-1">
+                                    @User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-user fa-fw"></i> Thông tin cá nhân
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fas fa-sign-out-alt fa-fw"></i> Đăng xuất
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <nav>
+                @if (Context.HasPermissionCode("congnhat.view"))
+                {
+                    <a asp-controller="CongNhat" asp-action="Index" class="sidebar-link">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Chấm công</span>
+                    </a>
+                }
+
+                @{
+                    var hasBaoCao = Context.HasPermissionCode("report.view");
+                }
+                @if (hasBaoCao)
+                {
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-group-label">Báo cáo</div>
+                    <a class="sidebar-link d-flex justify-content-between" data-submenu="baocao-sub" href="#">
+                        <span><i class="fas fa-chart-bar"></i> Báo cáo</span>
+                        <i class="fas fa-chevron-down submenu-arrow" style="font-size:0.7rem;margin-right:0;transition:transform 0.2s;"></i>
+                    </a>
+                    <div class="sidebar-submenu" id="baocao-sub">
+                        <a asp-controller="ChamCongReport" asp-action="Index" class="sidebar-link">
+                            <i class="fas fa-file-alt"></i> BC Chấm công
+                        </a>
+                        <a asp-controller="LogTimeValidation" asp-action="Index" class="sidebar-link">
+                            <i class="fas fa-exclamation-triangle"></i> Log vi phạm
+                        </a>
+                    </div>
+                }
+
+                @{
+                    var hasQuanLy = Context.HasPermissionCode("user.view") ||
+                                    Context.HasPermissionCode("department.view") ||
+                                    Context.HasPermissionCode("position.view") ||
+                                    Context.HasPermissionCode("role.view") ||
+                                    Context.HasPermissionCode("permission.manage");
+                }
+                @if (hasQuanLy)
+                {
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-group-label">Quản lý</div>
+                    <a class="sidebar-link d-flex justify-content-between" data-submenu="quanly-sub" href="#">
+                        <span><i class="fas fa-cog"></i> Quản lý</span>
+                        <i class="fas fa-chevron-down submenu-arrow" style="font-size:0.7rem;margin-right:0;transition:transform 0.2s;"></i>
+                    </a>
+                    <div class="sidebar-submenu" id="quanly-sub">
+                        @if (Context.HasPermissionCode("user.view"))
+                        {
+                            <a asp-controller="User" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-users"></i> Người dùng
+                            </a>
+                        }
+                        @if (Context.HasPermissionCode("department.view"))
+                        {
+                            <a asp-controller="PhongBan" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-building"></i> Phòng ban
+                            </a>
+                        }
+                        @if (Context.HasPermissionCode("position.view"))
+                        {
+                            <a asp-controller="ChucVu" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-briefcase"></i> Chức vụ
+                            </a>
+                        }
+                        @if (Context.HasPermissionCode("role.view"))
+                        {
+                            <a asp-controller="Role" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-shield-alt"></i> Vai trò
+                            </a>
+                        }
+                        @if (Context.HasPermissionCode("permission.manage"))
+                        {
+                            <a asp-controller="Permission" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-key"></i> Quyền hạn
+                            </a>
+                        }
+                        @if (Context.HasPermissionCode("user.view") || Context.HasPermissionCode("department.view"))
+                        {
+                            <a asp-controller="VaiTroChamCong" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-user-tag"></i> Vai trò CC
+                            </a>
+                        }
+                    </div>
+                }
+
+                @{
+                    var hasDanhMuc = Context.HasPermissionCode("calamviec.view") ||
+                                     Context.HasPermissionCode("congnam.view") ||
+                                     Context.HasPermissionCode("congky.view");
+                }
+                @if (hasDanhMuc)
+                {
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-group-label">Danh mục</div>
+                    <a class="sidebar-link d-flex justify-content-between" data-submenu="danhmuc-sub" href="#">
+                        <span><i class="fas fa-list"></i> Danh mục</span>
+                        <i class="fas fa-chevron-down submenu-arrow" style="font-size:0.7rem;margin-right:0;transition:transform 0.2s;"></i>
+                    </a>
+                    <div class="sidebar-submenu" id="danhmuc-sub">
+                        @if (Context.HasPermissionCode("calamviec.view"))
+                        {
+                            <a asp-controller="CaLamViec" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-clock"></i> Ca làm việc
+                            </a>
+                        }
+                        @if (Context.HasPermissionCode("congnam.view"))
+                        {
+                            <a asp-controller="CongNam" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-calendar-alt"></i> Công năm
+                            </a>
+                        }
+                        @if (Context.HasPermissionCode("congky.view"))
+                        {
+                            <a asp-controller="CongKy" asp-action="Index" class="sidebar-link">
+                                <i class="fas fa-calendar"></i> Công kỳ
+                            </a>
+                        }
+                    </div>
+                }
+
+                @if (Context.HasPermissionCode("admin.sync"))
+                {
+                    <div class="sidebar-divider"></div>
+                    <div class="sidebar-group-label">Hệ thống</div>
+                    <a asp-controller="HISSync" asp-action="Index" class="sidebar-link">
+                        <i class="fas fa-sync-alt"></i> Đồng bộ HIS
+                    </a>
+                }
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="page-wrapper">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show alert-auto-dismiss mb-3" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show alert-auto-dismiss mb-3" role="alert">
+                        <i class="fas fa-times-circle me-2"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @RenderBody()
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="auth-layout">
+            @RenderBody()
+        </div>
+    }
+
+    <div id="modal-container"></div>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

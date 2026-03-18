@@ -1,0 +1,13 @@
+@using OneWDM.Application.Interfaces
+@inject IThemeService ThemeService
+@{
+    var theme = ThemeService.GetConfig();
+}
+<style>
+:root {
+    --primary: @theme.PrimaryColor;
+    --primary-dark: @theme.PrimaryColorDark;
+    --primary-light: @theme.PrimaryColorLight;
+    --primary-hover: @theme.PrimaryColorHover;
+}
+</style>
